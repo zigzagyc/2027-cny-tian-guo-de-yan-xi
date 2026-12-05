@@ -577,9 +577,9 @@
       "kind": "line",
       "scene": "act2",
       "role": "chefs",
-      "dir": "在舞台一側探頭旁觀，舉起托盤／鍋鏟一臉不可置信齊呼！",
-      "text": "蛤——？No——！這麼香的烤全羊，你居然去看地？！",
-      "tts_text": "蛤？No！這麼香的烤全羊，你居然去看地？！",
+      "dir": "在台側探頭旁觀，舉起托盤／鍋鏟一臉錯愕齊聲感嘆（留白讓觀眾體會拒絕的非理性）",
+      "text": "蛤——？No——！",
+      "tts_text": "蛤？No！",
       "audio": "audio/lines/L09b.mp3",
       "audio_sets": {
         "ai": "audio/lines/L09b.mp3"
@@ -652,9 +652,9 @@
       "kind": "line",
       "scene": "act2",
       "role": "chefs",
-      "dir": "同步雙手抱頭跺腳，崩潰又好笑地齊呼！",
-      "text": "Why——？！五對牛哪有我們煮的牛肉香啊？！",
-      "tts_text": "Why？！五對牛哪有我們煮的牛肉香啊？！",
+      "dir": "同步抱頭搖頭，不可置信地齊聲短嘆！",
+      "text": "Why——？！不會吧——！",
+      "tts_text": "Why？！不會吧！",
       "audio": "audio/lines/L13b.mp3",
       "audio_sets": {
         "ai": "audio/lines/L13b.mp3"
@@ -712,9 +712,9 @@
       "kind": "line",
       "scene": "act2",
       "role": "chefs",
-      "dir": "集體扶額垮肩、攤手嘆氣齊呼！",
-      "text": "哎喲——！Oh no！度蜜月也可以先來吃頓免費大餐嘛！",
-      "tts_text": "哎喲！Oh no！度蜜月也可以先來吃頓免費大餐嘛！",
+      "dir": "集體扶額攤手、惋惜齊聲短嘆！",
+      "text": "哎喲——！Oh no——！",
+      "tts_text": "哎喲！Oh no！",
       "audio": "audio/lines/L16b.mp3",
       "audio_sets": {
         "ai": "audio/lines/L16b.mp3"
@@ -927,9 +927,9 @@
       "kind": "line",
       "scene": "act3_feast",
       "role": "all",
-      "dir": "國王、總管僕人、小僕人、王宮御廚姊妹與街頭百姓全體拍手夾道歡迎、齊聲歡呼！",
-      "text": "Yes——！太棒了！歡迎回家，快來一起享受豐盛筵席！",
-      "tts_text": "Yes！太棒了！歡迎回家，快來一起享受豐盛筵席！",
+      "dir": "國王、僕人們、王宮御廚姊妹與街頭百姓全體拍手夾道歡迎、齊聲短呼慶祝白白得來的恩典！",
+      "text": "Yes——！歡迎回家！",
+      "tts_text": "Yes！歡迎回家！",
       "audio": "audio/lines/L28b.mp3",
       "audio_sets": {
         "ai": "audio/lines/L28b.mp3"
@@ -957,9 +957,9 @@
       "kind": "line",
       "scene": "act3_feast",
       "role": "king",
-      "dir": "笑容滿面，揮手指向台下與遠方（路14:23）",
-      "text": "太好了！我的屋子還很大，恩典也多得滿溢出來！你們再出去，到路上和籬笆那裡，熱情地勉強人進來，坐滿我的屋子！",
-      "tts_text": "太好了！我的屋子還很大，恩典也多得滿溢出來！你們再出去，到路上和籬笆那裡，熱情地勉強人進來，坐滿我的屋子！",
+      "dir": "笑容滿面，揮手指向台下與每一張餐桌（呼應路14:23）",
+      "text": "太好了！我的屋子還很大，恩典也多得滿溢出來！你們快走下台去，把台下和桌邊的弟兄姊妹、新朋友們都熱情請上台來，坐滿我的屋子！",
+      "tts_text": "太好了！我的屋子還很大，恩典也多得滿溢出來！你們快走下台去，把台下和桌邊的弟兄姊妹、新朋友們都熱情請上台來，坐滿我的屋子！",
       "audio": "audio/lines/L30.mp3",
       "audio_sets": {
         "ai": "audio/lines/L30.mp3"
@@ -972,9 +972,9 @@
       "kind": "line",
       "scene": "act3_feast",
       "role": "helper",
-      "dir": "衝向舞台邊緣／走道，朝 2–5 位大路客人熱情招手",
-      "text": "大路旁的朋友！籬笆邊的朋友！別害羞、別客氣！國王的大筵席還有空位，快進來一起吃團圓喜筵吧！",
-      "tts_text": "大路旁的朋友！籬笆邊的朋友！別害羞、別客氣！國王的大筵席還有空位，快進來一起吃團圓喜筵吧！",
+      "dir": "與總管僕人走下舞台穿梭到觀眾餐桌旁，熱情邀請台下弟兄姊妹與慕道友上台！",
+      "text": "台下的弟兄姊妹！桌邊的每一位新朋友！別害羞、別客氣！這場春節天國大筵席還有空位，快跟我們一起上台赴席吧！",
+      "tts_text": "台下的弟兄姊妹！桌邊的每一位新朋友！別害羞、別客氣！這場春節天國大筵席還有空位，快跟我們一起上台赴席吧！",
       "audio": "audio/lines/L31.mp3",
       "audio_sets": {
         "ai": "audio/lines/L31.mp3"
@@ -987,9 +987,9 @@
       "kind": "line",
       "scene": "act3_feast",
       "role": "guests_more",
-      "dir": "2–5 位大路客人驚喜走上台圍坐餐桌旁",
-      "text": "真的免費嗎？連我們這些過路人也能參加國王的筵席？太好了，我們來了！",
-      "tts_text": "真的免費嗎？連我們這些過路人也能參加國王的筵席？太好了，我們來了！",
+      "dir": "台下被邀請的慕道友、新朋友與帶動同工（2–5人）歡喜走上台圍坐餐桌旁",
+      "text": "真的免費嗎？連我們也能上台參加國王的筵席？太好了，我們來了！",
+      "tts_text": "真的免費嗎？連我們也能上台參加國王的筵席？太好了，我們來了！",
       "audio": "audio/lines/L32.mp3",
       "audio_sets": {
         "ai": "audio/lines/L32.mp3"
@@ -1002,9 +1002,9 @@
       "kind": "line",
       "scene": "act3_feast",
       "role": "all",
-      "dir": "國王、僕人們、王宮御廚姊妹、街頭百姓與所有受邀的大路客人全體擊掌舉手、齊聲祝賀歡呼！",
-      "text": "Woohoo——！恭喜入席！天國的宴席坐滿了客，大家一起歡喜慶祝吧！",
-      "tts_text": "Woohoo！恭喜入席！天國的宴席坐滿了客，大家一起歡喜慶祝吧！",
+      "dir": "國王、僕人們、王宮御廚姊妹、街頭百姓與剛上台的慕道友／弟兄姊妹全體拍手擊掌、齊聲歡呼！",
+      "text": "Woohoo——！太棒了！恭喜入席！",
+      "tts_text": "Woohoo！太棒了！恭喜入席！",
       "audio": "audio/lines/L32b.mp3",
       "audio_sets": {
         "ai": "audio/lines/L32b.mp3"
@@ -1097,9 +1097,10 @@
       "kind": "bgm",
       "scene": "act5_dance",
       "role": "sfx",
-      "dir": "播放約書亞樂團《父的筵席》(Acoustic Live)！全體 10–15 人敬拜合唱律動（若需 1.5–2 分鐘精簡版，唱完第一輪副歌後按下一頁即可切入謝幕）",
-      "text": "壓軸敬拜詩歌：《父的筵席 / Feast of the Father》（約書亞樂團，5:01）",
-      "audio": "audio/03_finale_feast_of_the_father.mp3"
+      "dir": "全屏播放約書亞樂團《父的筵席》(Acoustic Live) 官方歌詞 MV！讓台下觀眾與線上網友都能清楚看見歌詞一同頌讚（若需精簡版，唱完第一輪副歌後按下一頁切入謝幕）",
+      "text": "全屏播放官方歌詞 MV：《父的筵席 / Feast of the Father》（約書亞樂團，5:01）",
+      "audio": "audio/03_finale_feast_of_the_father.mp3",
+      "video": "video/【父的筵席 _ Feast of the Father】(Acoustic Live) 官方歌詞MV - 約書亞樂團 ft. 陳州邦、璽恩 SiEnVanessa.mp4"
     },
     {
       "id": "S10",
