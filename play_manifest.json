@@ -175,6 +175,21 @@
       }
     },
     {
+      "id": "chefs",
+      "name": "王宮御廚姊妹",
+      "category": "stage",
+      "tagline": "2–4人廚師服帽・迎賓舞",
+      "color": "#e11d48",
+      "avatar": "assets/avatar_chefs.png",
+      "voice": {
+        "edge": "zh-TW-HsiaoChenNeural",
+        "rate": "+8%",
+        "pitch": "+4Hz",
+        "say_fallback": "Tingting",
+        "fx": "none"
+      }
+    },
+    {
       "id": "narrator",
       "name": "旁白",
       "category": "vo",
@@ -201,7 +216,7 @@
       "layout": "cast",
       "bg": "assets/bg_cover.jpg",
       "act_pill": "演 員 陣 容",
-      "title": "登場人物介紹（10–15人）",
+      "title": "登場人物介紹（12–16人）",
       "time_pill": "含彈性名額"
     },
     "act1": {
@@ -212,6 +227,19 @@
       "time_pill": "王宮宴會廳",
       "pill_color": "#b02424",
       "footer_bar": "場景：宴會廳，桌上擺滿豐盛食物。國王與總管僕人、小僕人正預備開席。"
+    },
+    "act1_dance": {
+      "layout": "card",
+      "bg": "assets/bg_act1_banquet.jpg",
+      "badge": "第 一 幕・王 宮 御 廚 迎 賓 舞（38 秒）",
+      "cards": [
+        {
+          "style": "gold",
+          "body": "👩‍🍳 🛎 上菜啦！凡事都齊備了，請來赴席！",
+          "ref": "王宮御廚姊妹（2–4人穿廚師服、戴廚師帽）＋ 總管僕人・小僕人"
+        }
+      ],
+      "takeaway": "38 秒輕快 Inviting 迎賓上菜舞：端盤亮相 → 微笑迎賓 → 齊聲邀約全場入席！"
     },
     "scroll_card": {
       "layout": "card",
@@ -279,15 +307,20 @@
     "act5_dance": {
       "layout": "card",
       "bg": "assets/bg_cover.jpg",
-      "badge": "壓 軸 歡 慶 歌 舞（1.5 – 2 分 鐘）",
+      "badge": "壓 軸 敬 拜 歌 舞・約 書 亞 樂 團",
       "cards": [
         {
           "style": "gold",
-          "body": "🎵《天國筵席歡喜來》全體 10–15 人列隊歡慶歌舞！\n邀請台下會眾一同拍手打節拍，喜樂迎接 2027 新春！",
-          "ref": "（內建 95 秒春節律動歌舞伴奏，亦可自由替換團契自選讚美詩歌）"
+          "body": "🎵《父的筵席 / Feast of the Father》\n「父已預備筵席，等著他兒女；父為我們預備筵席，等著他兒女回到懷裡」",
+          "ref": "約書亞樂團 ft. 陳州邦、璽恩 SiEnVanessa（Acoustic Live）"
+        },
+        {
+          "style": "default",
+          "body": "「我們是神的兒女，不活在恐懼裡；真理已戰勝謊言，我們已得著自由\n我的被造有祢的心意，祢對我的愛永無止盡」",
+          "ref": "詞曲：江庭宜、曹之懿、曾晨恩、蔣孟平"
         }
       ],
-      "takeaway": "副歌齊呼：「哈利路亞！在神國裡有福了！歡喜快樂來赴席，平安喜樂滿我家！」"
+      "takeaway": "全體 12–16 人感恩與全心敬拜舞蹈：舉手感恩 → 自由展開 → 張開懷抱 → 全心敬拜！"
     },
     "finale": {
       "layout": "finale",
@@ -374,6 +407,42 @@
       "audio": "audio/lines/L02.mp3",
       "audio_sets": {
         "ai": "audio/lines/L02.mp3"
+      }
+    },
+    {
+      "id": "S03b",
+      "act": "act1",
+      "act_label": "第一幕：盛大的預備",
+      "kind": "slide",
+      "scene": "act1_dance",
+      "role": "sfx",
+      "dir": "【第一段舞蹈】2–4 位姊妹穿廚師服、戴廚師帽端著豐盛佳餚托盤上場，與總管僕人、小僕人共跳 38 秒 Inviting 迎賓舞！",
+      "text": "第一幕插曲：王宮御廚「請來赴席」迎賓上菜舞（38 秒）"
+    },
+    {
+      "id": "D01",
+      "act": "act1",
+      "act_label": "第一幕：盛大的預備",
+      "kind": "bgm",
+      "scene": "act1_dance",
+      "role": "sfx",
+      "dir": "38 秒輕快宮廷上菜迎賓舞曲自動播放！廚師姊妹與總管僕人共舞迎賓",
+      "text": "王宮御廚迎賓舞配樂（38 秒）",
+      "audio": "audio/01b_act1_chef_invite_dance.mp3"
+    },
+    {
+      "id": "L02b",
+      "act": "act1",
+      "act_label": "第一幕：盛大的預備",
+      "kind": "line",
+      "scene": "act1_dance",
+      "role": "chefs",
+      "dir": "迎賓舞結束定格燦笑，高舉托盤齊聲宣告",
+      "text": "國王，山珍海味都上桌了！樣樣都齊備了，請大家來赴席吧！",
+      "tts_text": "國王，山珍海味都上桌了！樣樣都齊備了，請大家來赴席吧！",
+      "audio": "audio/lines/L02b.mp3",
+      "audio_sets": {
+        "ai": "audio/lines/L02b.mp3"
       }
     },
     {
@@ -924,21 +993,21 @@
     {
       "id": "S09",
       "act": "act5_dance",
-      "act_label": "第五幕：壓軸歡慶歌舞（1.5–2分鐘）",
+      "act_label": "第五幕：壓軸敬拜歌舞《父的筵席》",
       "kind": "slide",
       "scene": "act5_dance",
       "role": "sfx",
-      "dir": "全體 10–15 位演員列隊，準備進入壓軸歡慶歌舞！",
-      "text": "第五幕：壓軸歡慶歌舞《天國筵席歡喜來》"
+      "dir": "全體 10–15 位演員列隊，準備進入壓軸敬拜歌舞《父的筵席》！",
+      "text": "第五幕：壓軸敬拜歌舞《父的筵席 / Feast of the Father》"
     },
     {
       "id": "L35",
       "act": "act5_dance",
-      "act_label": "第五幕：壓軸歡慶歌舞（1.5–2分鐘）",
+      "act_label": "第五幕：壓軸敬拜歌舞《父的筵席》",
       "kind": "line",
       "scene": "act5_dance",
       "role": "servant",
-      "dir": "舉起雙手帶動全場拍手，準備啟動歌舞音樂！",
+      "dir": "舉起雙手帶動全場拍手，準備啟動《父的筵席》敬拜音樂！",
       "text": "各位弟兄姊妹、新朋友們，伸出你的雙手，一起來赴天國的喜樂宴席吧！",
       "tts_text": "各位弟兄姊妹、新朋友們，伸出你的雙手，一起來赴天國的喜樂宴席吧！",
       "audio": "audio/lines/L35.mp3",
@@ -949,13 +1018,13 @@
     {
       "id": "B01",
       "act": "act5_dance",
-      "act_label": "第五幕：壓軸歡慶歌舞（1.5–2分鐘）",
+      "act_label": "第五幕：壓軸敬拜歌舞《父的筵席》",
       "kind": "bgm",
       "scene": "act5_dance",
       "role": "sfx",
-      "dir": "95 秒春節歡慶歌舞伴奏自動播放！全體 10–15 位演員帶領全場拍手齊舞",
-      "text": "歡慶歌舞伴奏（95 秒，可自由替換團契自選詩歌）",
-      "audio": "audio/03_finale_dance_bgm.mp3"
+      "dir": "播放約書亞樂團《父的筵席》(Acoustic Live)！全體 10–15 人敬拜合唱律動（若需 1.5–2 分鐘精簡版，唱完第一輪副歌後按下一頁即可切入謝幕）",
+      "text": "壓軸敬拜詩歌：《父的筵席 / Feast of the Father》（約書亞樂團，5:01）",
+      "audio": "audio/03_finale_feast_of_the_father.mp3"
     },
     {
       "id": "S10",
