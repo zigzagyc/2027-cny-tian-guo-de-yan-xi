@@ -571,6 +571,21 @@
       }
     },
     {
+      "id": "L09b",
+      "act": "act2",
+      "act_label": "第二幕：一口同音的推辭",
+      "kind": "line",
+      "scene": "act2",
+      "role": "chefs",
+      "dir": "在舞台一側探頭旁觀，舉起托盤／鍋鏟一臉不可置信齊呼！",
+      "text": "蛤——？No——！這麼香的烤全羊，你居然去看地？！",
+      "tts_text": "蛤？No！這麼香的烤全羊，你居然去看地？！",
+      "audio": "audio/lines/L09b.mp3",
+      "audio_sets": {
+        "ai": "audio/lines/L09b.mp3"
+      }
+    },
+    {
       "id": "L10",
       "act": "act2",
       "act_label": "第二幕：一口同音的推辭",
@@ -631,6 +646,21 @@
       }
     },
     {
+      "id": "L13b",
+      "act": "act2",
+      "act_label": "第二幕：一口同音的推辭",
+      "kind": "line",
+      "scene": "act2",
+      "role": "chefs",
+      "dir": "同步雙手抱頭跺腳，崩潰又好笑地齊呼！",
+      "text": "Why——？！五對牛哪有我們煮的牛肉香啊？！",
+      "tts_text": "Why？！五對牛哪有我們煮的牛肉香啊？！",
+      "audio": "audio/lines/L13b.mp3",
+      "audio_sets": {
+        "ai": "audio/lines/L13b.mp3"
+      }
+    },
+    {
       "id": "L14",
       "act": "act2",
       "act_label": "第二幕：一口同音的推辭",
@@ -673,6 +703,21 @@
       "audio": "audio/lines/L16.mp3",
       "audio_sets": {
         "ai": "audio/lines/L16.mp3"
+      }
+    },
+    {
+      "id": "L16b",
+      "act": "act2",
+      "act_label": "第二幕：一口同音的推辭",
+      "kind": "line",
+      "scene": "act2",
+      "role": "chefs",
+      "dir": "集體扶額垮肩、攤手嘆氣齊呼！",
+      "text": "哎喲——！Oh no！度蜜月也可以先來吃頓免費大餐嘛！",
+      "tts_text": "哎喲！Oh no！度蜜月也可以先來吃頓免費大餐嘛！",
+      "audio": "audio/lines/L16b.mp3",
+      "audio_sets": {
+        "ai": "audio/lines/L16b.mp3"
       }
     },
     {
