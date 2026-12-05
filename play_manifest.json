@@ -921,6 +921,21 @@
       }
     },
     {
+      "id": "L28b",
+      "act": "act3",
+      "act_label": "第三幕：恩典臨到大街小巷",
+      "kind": "line",
+      "scene": "act3_feast",
+      "role": "all",
+      "dir": "國王、總管僕人、小僕人、王宮御廚姊妹與街頭百姓全體拍手夾道歡迎、齊聲歡呼！",
+      "text": "Yes——！太棒了！歡迎回家，快來一起享受豐盛筵席！",
+      "tts_text": "Yes！太棒了！歡迎回家，快來一起享受豐盛筵席！",
+      "audio": "audio/lines/L28b.mp3",
+      "audio_sets": {
+        "ai": "audio/lines/L28b.mp3"
+      }
+    },
+    {
       "id": "L29",
       "act": "act3",
       "act_label": "第三幕：恩典臨到大街小巷",
@@ -978,6 +993,21 @@
       "audio": "audio/lines/L32.mp3",
       "audio_sets": {
         "ai": "audio/lines/L32.mp3"
+      }
+    },
+    {
+      "id": "L32b",
+      "act": "act3",
+      "act_label": "第三幕：恩典臨到大街小巷",
+      "kind": "line",
+      "scene": "act3_feast",
+      "role": "all",
+      "dir": "國王、僕人們、王宮御廚姊妹、街頭百姓與所有受邀的大路客人全體擊掌舉手、齊聲祝賀歡呼！",
+      "text": "Woohoo——！恭喜入席！天國的宴席坐滿了客，大家一起歡喜慶祝吧！",
+      "tts_text": "Woohoo！恭喜入席！天國的宴席坐滿了客，大家一起歡喜慶祝吧！",
+      "audio": "audio/lines/L32b.mp3",
+      "audio_sets": {
+        "ai": "audio/lines/L32b.mp3"
       }
     },
     {
