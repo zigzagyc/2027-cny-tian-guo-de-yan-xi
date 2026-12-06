@@ -578,8 +578,8 @@
       "scene": "act2",
       "role": "chefs",
       "dir": "在台側探頭旁觀，舉起托盤／鍋鏟一臉錯愕齊聲感嘆（留白讓觀眾體會拒絕的非理性）",
-      "text": "蛤——？No——！",
-      "tts_text": "蛤？No！",
+      "text": "啊？！不會吧？！",
+      "tts_text": "啊？！不會吧？！",
       "audio": "audio/lines/L09b.mp3",
       "audio_sets": {
         "ai": "audio/lines/L09b.mp3"
@@ -653,8 +653,8 @@
       "scene": "act2",
       "role": "chefs",
       "dir": "同步抱頭搖頭，不可置信地齊聲短嘆！",
-      "text": "Why——？！不會吧——！",
-      "tts_text": "Why？！不會吧！",
+      "text": "哎呀！怎麼這樣啊？！",
+      "tts_text": "哎呀！怎麼這樣啊？！",
       "audio": "audio/lines/L13b.mp3",
       "audio_sets": {
         "ai": "audio/lines/L13b.mp3"
@@ -713,8 +713,8 @@
       "scene": "act2",
       "role": "chefs",
       "dir": "集體扶額攤手、惋惜齊聲短嘆！",
-      "text": "哎喲——！Oh no——！",
-      "tts_text": "哎喲！Oh no！",
+      "text": "天哪！太可惜啦！",
+      "tts_text": "天哪！太可惜啦！",
       "audio": "audio/lines/L16b.mp3",
       "audio_sets": {
         "ai": "audio/lines/L16b.mp3"
@@ -928,8 +928,8 @@
       "scene": "act3_feast",
       "role": "all",
       "dir": "國王、僕人們、王宮御廚姊妹與街頭百姓全體拍手夾道歡迎、齊聲短呼慶祝白白得來的恩典！",
-      "text": "Yes——！歡迎回家！",
-      "tts_text": "Yes！歡迎回家！",
+      "text": "太棒了！歡迎回家！",
+      "tts_text": "太棒了！歡迎回家！",
       "audio": "audio/lines/L28b.mp3",
       "audio_sets": {
         "ai": "audio/lines/L28b.mp3"
@@ -1003,8 +1003,8 @@
       "scene": "act3_feast",
       "role": "all",
       "dir": "國王、僕人們、王宮御廚姊妹、街頭百姓與剛上台的慕道友／弟兄姊妹全體拍手擊掌、齊聲歡呼！",
-      "text": "Woohoo——！太棒了！恭喜入席！",
-      "tts_text": "Woohoo！太棒了！恭喜入席！",
+      "text": "太好了！歡迎歡迎！恭喜入席！",
+      "tts_text": "太好了！歡迎歡迎！恭喜入席！",
       "audio": "audio/lines/L32b.mp3",
       "audio_sets": {
         "ai": "audio/lines/L32b.mp3"
