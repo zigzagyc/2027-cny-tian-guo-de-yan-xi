@@ -388,6 +388,45 @@
     .tp-controls { width: 100%; justify-content: space-between; gap: 5px; }
     .tp-btn { padding: 7px 9px; font-size: 12px; flex: 1 1 auto; text-align: center; }
   }
+
+  .dl-section {
+    background: linear-gradient(135deg, rgba(46, 20, 26, 0.92), rgba(24, 16, 22, 0.92));
+    border: 1.5px solid rgba(240, 199, 110, 0.42);
+  }
+  .dl-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 10px;
+  }
+  .dl-card {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px; border-radius: 13px; text-decoration: none;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(240, 199, 110, 0.30);
+    color: #fff6e2; transition: all 0.16s ease;
+    min-height: 52px;
+  }
+  .dl-card:hover, .dl-card:active {
+    background: rgba(240, 199, 110, 0.20);
+    border-color: var(--accent);
+    transform: translateY(-1px);
+  }
+  .dl-card.dl-repo {
+    background: rgba(14, 116, 144, 0.20);
+    border-color: rgba(56, 189, 248, 0.45);
+  }
+  .dl-ico { font-size: 22px; line-height: 1; flex-shrink: 0; }
+  .dl-meta { display: flex; flex-direction: column; min-width: 0; }
+  .dl-title { font-size: 14px; font-weight: 800; color: #fff5db; line-height: 1.25; }
+  .dl-sub { font-size: 11.5px; color: #d6c3a5; line-height: 1.3; margin-top: 2px; }
+  @media (max-width: 680px) {
+    .dl-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+    .dl-card { padding: 9px 10px; gap: 8px; }
+    .dl-ico { font-size: 19px; }
+    .dl-title { font-size: 13px; }
+    .dl-sub { font-size: 11px; }
+  }
+
 </style>
 </head>
 <body>
@@ -402,6 +441,21 @@
       </div>
       <div class="quick-btns">
         <button class="chip-btn" onclick="resetDefaults()">↺ 恢復預設</button>
+      </div>
+    </div>
+
+    <div class="panel-section dl-section" id="downloadSection">
+      <div class="section-head" style="margin-bottom:10px;">
+        <h2>📥 劇本、角色報名簽到表與投影檔案下載（手機點開即看）</h2>
+      </div>
+      <div class="dl-grid">
+        <a class="dl-card" href="%E5%A4%A9%E5%9C%8B%E7%9A%84%E5%AE%B4%E5%B8%AD_%E5%8A%87%E6%9C%AC%E5%88%9D%E7%A8%BF_%E6%89%8B%E6%A9%9F%E5%A4%A7%E5%AD%97%E7%89%88.pdf" target="_blank" rel="noopener"><span class="dl-ico">📱</span><span class="dl-meta"><span class="dl-title">手機大字劇本 PDF</span><span class="dl-sub">免縮放輕鬆背詞</span></span></a>
+        <a class="dl-card" href="%E5%A4%A9%E5%9C%8B%E7%9A%84%E5%AE%B4%E5%B8%AD_%E8%A7%92%E8%89%B2%E5%A0%B1%E5%90%8D%E8%88%87%E7%B0%BD%E5%88%B0%E8%A1%A8.pdf" target="_blank" rel="noopener"><span class="dl-ico">📋</span><span class="dl-meta"><span class="dl-title">角色報名簽到表 PDF</span><span class="dl-sub">含舞蹈同工招募・可列印</span></span></a>
+        <a class="dl-card" href="%E5%A4%A9%E5%9C%8B%E7%9A%84%E5%AE%B4%E5%B8%AD_%E8%A7%92%E8%89%B2%E5%A0%B1%E5%90%8D%E8%88%87%E7%B0%BD%E5%88%B0%E8%A1%A8.docx" target="_blank" rel="noopener" download="天國的宴席_角色報名與簽到表.docx"><span class="dl-ico">✏️</span><span class="dl-meta"><span class="dl-title">角色報名簽到表 Word</span><span class="dl-sub">可上傳 Google Docs 填寫</span></span></a>
+        <a class="dl-card" href="%E5%A4%A9%E5%9C%8B%E7%9A%84%E5%AE%B4%E5%B8%AD_%E5%8A%87%E6%9C%AC%E5%88%9D%E7%A8%BF.docx" target="_blank" rel="noopener" download="天國的宴席_劇本初稿.docx"><span class="dl-ico">📝</span><span class="dl-meta"><span class="dl-title">完整劇本 Word 原稿</span><span class="dl-sub">方便修訂與批註</span></span></a>
+        <a class="dl-card" href="%E5%A4%A9%E5%9C%8B%E7%9A%84%E5%AE%B4%E5%B8%AD_%E8%88%9E%E5%8F%B0%E6%8A%95%E5%BD%B1.pptx" target="_blank" rel="noopener" download="天國的宴席_舞台投影.pptx"><span class="dl-ico">🎬</span><span class="dl-meta"><span class="dl-title">16:9 舞台投影 PPTX</span><span class="dl-sub">11頁・含全屏官方歌詞MV</span></span></a>
+        <a class="dl-card" href="%E9%9F%B3%E6%8E%A7%E8%88%87%E6%8A%95%E5%BD%B1%E6%93%8D%E4%BD%9C%E6%8C%87%E5%8D%97_%E6%89%8B%E6%A9%9F%E5%A4%A7%E5%AD%97%E7%89%88.pdf" target="_blank" rel="noopener"><span class="dl-ico">🎛</span><span class="dl-meta"><span class="dl-title">音控與投影指南 PDF</span><span class="dl-sub">手機卡片式翻頁筆口令</span></span></a>
+        <a class="dl-card dl-repo" href="https://github.com/zigzagyc/2027-cny-tian-guo-de-yan-xi" target="_blank" rel="noopener"><span class="dl-ico">📦</span><span class="dl-meta"><span class="dl-title">全部資源 GitHub 倉庫</span><span class="dl-sub">含全部音頻、視頻與 Markdown</span></span></a>
       </div>
     </div>
 
