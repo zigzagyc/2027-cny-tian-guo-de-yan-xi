@@ -3,9 +3,6 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta http-equiv="Pragma" content="no-cache">
-<meta http-equiv="Expires" content="0">
 <title>《天國的宴席》互動排練與演出台</title>
 <style>
   :root {
@@ -19,23 +16,139 @@
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
-    width: 100%; height: 100%;
+    width: 100%; min-height: 100%;
     font-family: var(--font-main);
     background: var(--bg-deep);
     color: #fdf6e9;
-    overflow: hidden;
     user-select: none;
+  }
+  body:not(.in-stage) {
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  body.in-stage {
+    height: 100%;
+    overflow: hidden;
   }
 
   /* ================= SETUP / CONTROL PANEL ================= */
   #setupView {
-    width: 100%; height: 100%;
-    overflow-y: auto;
+    width: 100%; min-height: 100dvh;
     background:
       radial-gradient(circle at 15% 15%, color-mix(in srgb, var(--primary) 45%, transparent), transparent 52%),
       radial-gradient(circle at 85% 80%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 52%),
       var(--bg-deep);
     padding: 26px 20px 64px;
+  }
+  .refresh-btn {
+    background: rgba(240, 199, 110, 0.2) !important;
+    border-color: rgba(240, 199, 110, 0.65) !important;
+    color: #fff6dc !important;
+    font-weight: 700 !important;
+  }
+  .ver-badge { font-size: 12px; color: #cbb99a; align-self: center; }
+
+  /* Optional mobile download grid */
+  .dl-section {
+    background: linear-gradient(135deg, rgba(143, 29, 36, 0.24), rgba(26, 18, 22, 0.92));
+    border-color: rgba(240, 199, 110, 0.42);
+  }
+  .dl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+  .dl-card {
+    display: flex; align-items: center; gap: 11px;
+    padding: 11px 13px; border-radius: 13px; text-decoration: none; color: #fff8eb;
+    background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(240, 199, 110, 0.30);
+    transition: all 0.16s ease;
+  }
+  .dl-card:hover { background: rgba(240, 199, 110, 0.16); border-color: var(--accent); transform: translateY(-1px); }
+  .dl-ico { font-size: 24px; line-height: 1; flex-shrink: 0; }
+  .dl-meta { display: flex; flex-direction: column; min-width: 0; }
+  .dl-title { font-size: 14px; font-weight: 700; color: #fff4d8; line-height: 1.3; }
+  .dl-sub { font-size: 12px; color: #d1c0a3; margin-top: 2px; line-height: 1.3; }
+
+  /* Fullscreen Lyric MV / Video Layer */
+  #stageVideoWrap {
+    position: absolute; inset: 0; z-index: 3;
+    background: #000; display: none; align-items: center; justify-content: center;
+  }
+  #stageVideo { width: 100%; height: 100%; object-fit: contain; background: #000; }
+
+  /* Hide Console Mode */
+  #btnShowConsole {
+    position: fixed; top: max(12px, env(safe-area-inset-top)); right: 14px; z-index: 120;
+    display: none; align-items: center; gap: 6px;
+    padding: 8px 14px; border-radius: 999px;
+    border: 1px solid rgba(240, 199, 110, 0.45);
+    background: rgba(18, 12, 16, 0.42); color: rgba(255, 246, 224, 0.88);
+    font-size: 13px; font-weight: 700; cursor: pointer;
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); font-family: inherit;
+  }
+  #btnShowConsole:hover { background: rgba(18, 12, 16, 0.78); color: #fff; }
+  body.console-hidden #hudBar { display: none !important; }
+  body.console-hidden #btnShowConsole { display: inline-flex !important; }
+  body.console-hidden.has-practice-line #teleprompter {
+    background: rgba(14, 10, 14, 0.88);
+    border-top: 1.5px solid rgba(240, 199, 110, 0.38);
+    padding: 12px 22px calc(12px + env(safe-area-inset-bottom));
+  }
+  body.console-hidden.has-practice-line #teleprompter .tp-footer,
+  body.console-hidden.has-practice-line #teleprompter #tpProgress,
+  body.console-hidden.has-practice-line #teleprompter #tpAiFlag,
+  body.console-hidden.has-practice-line #teleprompter #tpHumanRecFlag { display: none !important; }
+  body.console-hidden:not(.has-practice-line) #teleprompter { display: none !important; }
+
+  /* 4-Mode Stage (PPTX) / Cartoon Video PiP Switcher */
+  #cartoonVideo {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: contain; background: #0e0a0d; z-index: 2; display: none; pointer-events: none;
+  }
+  #pipSwapBtn {
+    position: fixed; z-index: 95; display: none;
+    padding: 4px 10px; border-radius: 999px;
+    border: 1px solid rgba(240, 199, 110, 0.75);
+    background: rgba(18, 12, 16, 0.78); color: #fff4d2;
+    font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit;
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  }
+  #stageView.mode-video-only #stageCanvas { background: #0e0a0d !important; background-image: none !important; }
+  #stageView.mode-video-only #bgScrim,
+  #stageView.mode-video-only #stageHeader,
+  #stageView.mode-video-only #sceneContent { opacity: 0 !important; pointer-events: none !important; }
+  #stageView.mode-video-only #cartoonVideo { display: block !important; z-index: 4; }
+  #stageView.mode-pptx-pip-video #cartoonVideo {
+    display: block !important; position: fixed;
+    top: 64px; right: 16px; left: auto; bottom: auto;
+    width: min(36vw, 430px); height: auto; aspect-ratio: 16 / 9;
+    border-radius: 14px; border: 2px solid rgba(240, 199, 110, 0.85);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65); z-index: 55; pointer-events: auto; cursor: pointer;
+  }
+  #stageView.mode-pptx-pip-video #pipSwapBtn { display: inline-flex; top: 72px; right: 24px; }
+  #stageView.mode-video-pip-pptx #cartoonVideo {
+    display: block !important; position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1;
+  }
+  #stageView.mode-video-pip-pptx #stageCanvas {
+    position: fixed !important; top: 64px !important; right: 16px !important; left: auto !important; bottom: auto !important;
+    width: min(36vw, 430px) !important; height: auto !important; aspect-ratio: 16 / 9 !important;
+    border-radius: 14px; overflow: hidden; border: 2px solid rgba(240, 199, 110, 0.85);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65); z-index: 55; cursor: pointer;
+  }
+  #stageView.mode-video-pip-pptx #stageHeader { transform: scale(0.45); transform-origin: top left; width: 222%; }
+  #stageView.mode-video-pip-pptx #sceneContent { transform: scale(0.42); transform-origin: center center; }
+  #stageView.mode-video-pip-pptx #pipSwapBtn { display: inline-flex; top: 72px; right: 24px; }
+  #stageView.mode-video-pip-pptx #hudBar { position: fixed !important; z-index: 110; }
+  #stageView.mode-video-pip-pptx #teleprompter { position: fixed !important; left: 0; right: 0; bottom: 0; z-index: 105; }
+  #stageView.mode-video-pip-pptx #liveCueToast { position: fixed !important; z-index: 106; }
+  #stageView.has-mv-video #cartoonVideo,
+  #stageView.has-mv-video #pipSwapBtn { display: none !important; }
+  @media (max-width: 720px) {
+    #stageView.mode-pptx-pip-video #cartoonVideo,
+    #stageView.mode-video-pip-pptx #stageCanvas {
+      width: min(48vw, 220px) !important; top: 58px !important; right: 10px !important;
+    }
+    #stageView.mode-pptx-pip-video #pipSwapBtn,
+    #stageView.mode-video-pip-pptx #pipSwapBtn { top: 62px; right: 14px; font-size: 11px; padding: 3px 8px; }
   }
   .setup-wrap { max-width: 1120px; margin: 0 auto; }
   .hero-bar {
@@ -391,206 +504,6 @@
     .tp-controls { width: 100%; justify-content: space-between; gap: 5px; }
     .tp-btn { padding: 7px 9px; font-size: 12px; flex: 1 1 auto; text-align: center; }
   }
-
-  /* Restore native mobile pull-to-refresh while in Setup View */
-  html, body {
-    height: auto !important;
-    min-height: 100%;
-    overflow-x: hidden;
-    overflow-y: auto !important;
-    -webkit-overflow-scrolling: touch;
-  }
-  body.in-stage {
-    height: 100vh !important;
-    height: 100dvh !important;
-    overflow: hidden !important;
-  }
-  #setupView {
-    height: auto !important;
-    min-height: 100dvh;
-    overflow: visible !important;
-  }
-  .btn-refresh {
-    background: linear-gradient(135deg, rgba(217, 119, 6, 0.35), rgba(185, 28, 28, 0.45)) !important;
-    border-color: var(--accent) !important;
-    color: #fff6de !important;
-  }
-
-  /* ================= 4-MODE PPTX / VIDEO PiP LAYERS ================= */
-  #pptxLayer {
-    position: absolute; inset: 0; width: 100%; height: 100%;
-    background-size: cover; background-position: center;
-    transition: background-image 0.35s ease;
-    overflow: hidden; z-index: 5;
-  }
-  #cartoonLayer {
-    display: none;
-    position: absolute; inset: 0; width: 100%; height: 100%;
-    background: #0b080a; overflow: hidden; z-index: 5;
-  }
-  #cartoonPipVideo {
-    width: 100%; height: 100%; object-fit: contain; display: block; background: #000;
-  }
-  #stageVideo {
-    display: none; position: absolute; inset: 0;
-    width: 100%; height: 100%; object-fit: contain; background: #000; z-index: 14;
-  }
-  .pip-swap-btn {
-    display: none; position: absolute; top: 6px; right: 6px; z-index: 25;
-    padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 800;
-    background: rgba(18, 12, 16, 0.76); color: #ffe7a8;
-    border: 1px solid rgba(240, 199, 110, 0.7); cursor: pointer; font-family: inherit;
-  }
-  .pip-swap-btn:hover { background: rgba(143, 29, 36, 0.92); }
-  .pip-tag {
-    display: none; position: absolute; top: 6px; left: 8px; z-index: 25;
-    padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800;
-    background: rgba(18, 12, 16, 0.72); color: #fff0cb;
-    border: 1px solid rgba(240, 199, 110, 0.45); pointer-events: none;
-  }
-
-  /* Mode 1: PPTX Only */
-  body.pip-pptx-only #pptxLayer { display: block; }
-  body.pip-pptx-only #cartoonLayer { display: none; }
-
-  /* Mode 2: Video Only */
-  body.pip-video-only #pptxLayer { display: none; }
-  body.pip-video-only #cartoonLayer { display: block; }
-
-  /* Mode 3: PPTX Main + Cartoon Video in PiP */
-  body.pip-pptx-pip-video #pptxLayer { display: block; z-index: 5; }
-  body.pip-pptx-pip-video #cartoonLayer {
-    display: block; position: fixed; top: 62px; right: 16px;
-    inset: auto 16px auto auto;
-    width: min(35vw, 410px); height: auto; aspect-ratio: 16 / 9;
-    z-index: 18; border-radius: 14px;
-    border: 2.5px solid #f0c76e; box-shadow: 0 10px 32px rgba(0, 0, 0, 0.72);
-  }
-  body.pip-pptx-pip-video #cartoonLayer .pip-swap-btn,
-  body.pip-pptx-pip-video #cartoonLayer .pip-tag { display: inline-block; }
-
-  /* Mode 4: Cartoon Video Main + PPTX Live Slide in PiP */
-  body.pip-video-pip-pptx #cartoonLayer { display: block; z-index: 5; }
-  body.pip-video-pip-pptx #pptxLayer {
-    display: block; position: fixed; top: 62px; right: 16px;
-    inset: auto 16px auto auto;
-    width: min(35vw, 410px); height: auto; aspect-ratio: 16 / 9;
-    z-index: 18; border-radius: 14px;
-    border: 2.5px solid #f0c76e; box-shadow: 0 10px 32px rgba(0, 0, 0, 0.72);
-  }
-  body.pip-video-pip-pptx #pptxLayer .pip-swap-btn,
-  body.pip-video-pip-pptx #pptxLayer .pip-tag { display: inline-block; }
-  body.pip-video-pip-pptx #pptxLayer .stage-header {
-    top: 28px; left: 8px; right: 8px; padding: 0; gap: 4px;
-  }
-  body.pip-video-pip-pptx #pptxLayer .act-pill { font-size: 9px; padding: 2px 6px; letter-spacing: 0; }
-  body.pip-video-pip-pptx #pptxLayer .act-title { font-size: 11px; }
-  body.pip-video-pip-pptx #pptxLayer .time-pill { display: none; }
-  body.pip-video-pip-pptx #pptxLayer #sceneContent { padding: 48px 10px 8px; overflow: hidden; }
-  body.pip-video-pip-pptx #pptxLayer .cover-title { font-size: 20px; }
-  body.pip-video-pip-pptx #pptxLayer .cover-sub { font-size: 10px; }
-  body.pip-video-pip-pptx #pptxLayer .cover-badge { font-size: 9px; padding: 2px 8px; }
-  body.pip-video-pip-pptx #pptxLayer .quote-card { padding: 8px 10px; border-width: 1px; margin-bottom: 4px; }
-  body.pip-video-pip-pptx #pptxLayer .quote-text { font-size: 10px; line-height: 1.3; }
-  body.pip-video-pip-pptx #pptxLayer .quote-ref,
-  body.pip-video-pip-pptx #pptxLayer .takeaway-line { font-size: 9px; margin-top: 3px; }
-  body.pip-video-pip-pptx #pptxLayer .bottom-summary-bar { display: none; }
-  body.pip-video-pip-pptx #pptxLayer .cast-board { gap: 4px; }
-  body.pip-video-pip-pptx #pptxLayer .cast-card { padding: 3px; }
-  body.pip-video-pip-pptx #pptxLayer .cast-card img { width: 22px; height: 22px; }
-  body.pip-video-pip-pptx #pptxLayer .cast-role { font-size: 8px; }
-  body.pip-video-pip-pptx #pptxLayer .cast-tag,
-  body.pip-video-pip-pptx #pptxLayer .cast-actor { display: none; }
-
-  @media (max-width: 680px) {
-    body.pip-pptx-pip-video #cartoonLayer,
-    body.pip-video-pip-pptx #pptxLayer {
-      top: 52px; right: 10px;
-      width: min(50vw, 220px);
-      border-width: 2px; border-radius: 10px;
-    }
-  }
-
-  /* ================= HIDE CONSOLE (MINIMALIST CLEAN MODE) ================= */
-  #hudBar {
-    z-index: 55 !important;
-    max-width: calc(100vw - 16px);
-    flex-wrap: wrap;
-    justify-content: flex-end;
-  }
-  #btnRestoreConsole {
-    display: none;
-    position: fixed; top: 12px; right: 12px; z-index: 60;
-    padding: 8px 14px; border-radius: 999px;
-    font-size: 13.5px; font-weight: 800; font-family: inherit; cursor: pointer;
-    background: rgba(20, 12, 16, 0.62);
-    color: rgba(255, 246, 224, 0.96);
-    border: 1.5px solid rgba(240, 199, 110, 0.65);
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
-    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
-    opacity: 0.55; transition: opacity 0.2s ease, background 0.2s ease;
-  }
-  #btnRestoreConsole:hover, #btnRestoreConsole:active {
-    opacity: 1;
-    background: rgba(143, 29, 36, 0.92);
-  }
-  body.console-hidden #hudBar { display: none !important; }
-  body.console-hidden #btnRestoreConsole { display: inline-flex; align-items: center; gap: 5px; }
-  body.console-hidden #liveCueToast { display: none !important; }
-  body.console-hidden #teleprompter {
-    padding: 12px 18px !important;
-    background: rgba(16, 12, 18, 0.84) !important;
-    border-width: 1.5px !important;
-  }
-  body.console-hidden #teleprompter .tp-footer,
-  body.console-hidden #teleprompter #tpProgress,
-  body.console-hidden #teleprompter .tp-turn-flag,
-  body.console-hidden #teleprompter .tp-ai-flag,
-  body.console-hidden #teleprompter .tp-human-rec-flag {
-    display: none !important;
-  }
-  body.console-hidden #teleprompter.clean-hide-tp {
-    display: none !important;
-  }
-
-  .dl-section {
-    background: linear-gradient(135deg, rgba(46, 20, 26, 0.92), rgba(24, 16, 22, 0.92));
-    border: 1.5px solid rgba(240, 199, 110, 0.42);
-  }
-  .dl-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-    gap: 10px;
-  }
-  .dl-card {
-    display: flex; align-items: center; gap: 10px;
-    padding: 10px 12px; border-radius: 13px; text-decoration: none;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(240, 199, 110, 0.30);
-    color: #fff6e2; transition: all 0.16s ease;
-    min-height: 52px;
-  }
-  .dl-card:hover, .dl-card:active {
-    background: rgba(240, 199, 110, 0.20);
-    border-color: var(--accent);
-    transform: translateY(-1px);
-  }
-  .dl-card.dl-repo {
-    background: rgba(14, 116, 144, 0.20);
-    border-color: rgba(56, 189, 248, 0.45);
-  }
-  .dl-ico { font-size: 22px; line-height: 1; flex-shrink: 0; }
-  .dl-meta { display: flex; flex-direction: column; min-width: 0; }
-  .dl-title { font-size: 14px; font-weight: 800; color: #fff5db; line-height: 1.25; }
-  .dl-sub { font-size: 11.5px; color: #d6c3a5; line-height: 1.3; margin-top: 2px; }
-  @media (max-width: 680px) {
-    .dl-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
-    .dl-card { padding: 9px 10px; gap: 8px; }
-    .dl-ico { font-size: 19px; }
-    .dl-title { font-size: 13px; }
-    .dl-sub { font-size: 11px; }
-  }
-
 </style>
 </head>
 <body>
@@ -604,25 +517,17 @@
         <p id="heroSub">支援「個人分角色 AI／真人錄音對戲排練（含盲背模式）」＋「正式演出全屏投影（聲優開關＋遙控器控制）」</p>
       </div>
       <div class="quick-btns">
-        <button class="chip-btn btn-refresh" onclick="forceRefreshPage()">🔄 刷新最新版（12/05 22:25）</button>
+        <button class="chip-btn refresh-btn" onclick="forceReloadLatest()">🔄 刷新最新版</button>
         <button class="chip-btn" onclick="resetDefaults()">↺ 恢復預設</button>
+        <span class="ver-badge" id="verBadge">版本 12/06 21:35</span>
       </div>
     </div>
 
-    <div class="panel-section dl-section" id="downloadSection">
+    <div class="panel-section dl-section" id="downloadSection" style="display:none;">
       <div class="section-head" style="margin-bottom:10px;">
-        <h2>📥 劇本、角色報名簽到表、動畫預覽與投影檔案下載（手機點開即看）</h2>
+        <h2>📥 劇本、動畫預覽與投影檔案下載（手機點開即看）</h2>
       </div>
-      <div class="dl-grid">
-        <a class="dl-card" href="video/%E5%A4%A9%E5%9C%8B%E7%9A%84%E5%AE%B4%E5%B8%AD_%E5%8B%95%E7%95%AB%E6%8E%92%E7%B7%B4%E9%A0%90%E8%A6%BD.mp4?v=1205-222526" target="_blank" rel="noopener"><span class="dl-ico">🎥</span><span class="dl-meta"><span class="dl-title">動畫排練預覽視頻 MP4</span><span class="dl-sub">連續走位＋5支話筒流轉標示</span></span></a>
-        <a class="dl-card" href="%E5%A4%A9%E5%9C%8B%E7%9A%84%E5%AE%B4%E5%B8%AD_%E5%8A%87%E6%9C%AC%E5%88%9D%E7%A8%BF_%E6%89%8B%E6%A9%9F%E5%A4%A7%E5%AD%97%E7%89%88.pdf?v=1205-222526" target="_blank" rel="noopener"><span class="dl-ico">📱</span><span class="dl-meta"><span class="dl-title">手機大字劇本 PDF</span><span class="dl-sub">免縮放輕鬆背詞</span></span></a>
-        <a class="dl-card" href="%E5%A4%A9%E5%9C%8B%E7%9A%84%E5%AE%B4%E5%B8%AD_%E8%A7%92%E8%89%B2%E5%A0%B1%E5%90%8D%E8%88%87%E7%B0%BD%E5%88%B0%E8%A1%A8.pdf?v=1205-222526" target="_blank" rel="noopener"><span class="dl-ico">📋</span><span class="dl-meta"><span class="dl-title">角色報名簽到表 PDF</span><span class="dl-sub">含舞蹈同工招募・可列印</span></span></a>
-        <a class="dl-card" href="%E5%A4%A9%E5%9C%8B%E7%9A%84%E5%AE%B4%E5%B8%AD_%E8%A7%92%E8%89%B2%E5%A0%B1%E5%90%8D%E8%88%87%E7%B0%BD%E5%88%B0%E8%A1%A8.docx?v=1205-222526" target="_blank" rel="noopener" download="天國的宴席_角色報名與簽到表.docx"><span class="dl-ico">✏️</span><span class="dl-meta"><span class="dl-title">角色報名簽到表 Word</span><span class="dl-sub">可上傳 Google Docs 填寫</span></span></a>
-        <a class="dl-card" href="%E5%A4%A9%E5%9C%8B%E7%9A%84%E5%AE%B4%E5%B8%AD_%E5%8A%87%E6%9C%AC%E5%88%9D%E7%A8%BF.docx?v=1205-222526" target="_blank" rel="noopener" download="天國的宴席_劇本初稿.docx"><span class="dl-ico">📝</span><span class="dl-meta"><span class="dl-title">完整劇本 Word 原稿</span><span class="dl-sub">方便修訂與批註</span></span></a>
-        <a class="dl-card" href="%E5%A4%A9%E5%9C%8B%E7%9A%84%E5%AE%B4%E5%B8%AD_%E8%88%9E%E5%8F%B0%E6%8A%95%E5%BD%B1.pptx?v=1205-222526" target="_blank" rel="noopener" download="天國的宴席_舞台投影.pptx"><span class="dl-ico">🎬</span><span class="dl-meta"><span class="dl-title">16:9 舞台投影 PPTX</span><span class="dl-sub">11頁・含全屏官方歌詞MV</span></span></a>
-        <a class="dl-card" href="%E9%9F%B3%E6%8E%A7%E8%88%87%E6%8A%95%E5%BD%B1%E6%93%8D%E4%BD%9C%E6%8C%87%E5%8D%97_%E6%89%8B%E6%A9%9F%E5%A4%A7%E5%AD%97%E7%89%88.pdf?v=1205-222526" target="_blank" rel="noopener"><span class="dl-ico">🎛</span><span class="dl-meta"><span class="dl-title">音控與投影指南 PDF</span><span class="dl-sub">翻頁筆口令＋5支話筒流轉表</span></span></a>
-        <a class="dl-card dl-repo" href="https://github.com/zigzagyc/2027-cny-tian-guo-de-yan-xi" target="_blank" rel="noopener"><span class="dl-ico">📦</span><span class="dl-meta"><span class="dl-title">全部資源 GitHub 倉庫</span><span class="dl-sub">含全部音頻、視頻與 Markdown</span></span></a>
-      </div>
+      <div class="dl-grid" id="downloadGrid"></div>
     </div>
 
     <div class="mode-tabs">
@@ -686,22 +591,13 @@
             <option value="hide_all">🎭 全隱藏・純聽音對戲（實戰脫稿）</option>
           </select>
         </label>
-        <label class="opt-label">
-          畫面顯示（PiP）：
-          <select class="clean-select" id="selPipMode" onchange="setPipMode(this.value)">
-            <option value="pptx_only">📄 僅投影片（PPTX Only）</option>
-            <option value="video_only">🎥 僅動畫視頻（Video Only）</option>
-            <option value="pptx_pip_video" selected>🖼️ 投影片＋動畫畫中畫（PPTX + Video PiP）</option>
-            <option value="video_pip_pptx">🎬 動畫＋投影片畫中畫（Video + PPTX PiP）</option>
-          </select>
-        </label>
-        <label class="opt-label">
-          <input type="checkbox" id="chkHideConsole" onchange="setConsoleHidden(this.checked)">
-          隱藏控制台（練習只顯示台詞／自動播放僅留半透明恢復鍵）
-        </label>
         <label class="opt-label" id="autoNextWrap">
           <input type="checkbox" id="chkAutoNext" checked onchange="saveSettings()">
           對手說完自動接下一句（輪到您才暫停）
+        </label>
+        <label class="opt-label" id="autoSlideWrap">
+          <input type="checkbox" id="chkAutoSlide" onchange="setAutoSlide(this.checked)">
+          ⏭ 幕間自動過渡（轉場頁自動翻頁，全 AI 時免手點播完全劇）
         </label>
         <label class="opt-label">
           起始位置：
@@ -715,6 +611,19 @@
             <option value="1.15">1.15x 緊湊流暢</option>
           </select>
         </label>
+        <label class="opt-label" id="displayModeWrap" style="display:none;">
+          畫面顯示：
+          <select class="clean-select" id="selDisplayMode" onchange="setDisplayMode(this.value)">
+            <option value="pptx_only">📄 僅投影片（PPTX Only）</option>
+            <option value="video_only">🎥 僅動畫視頻（Video Only）</option>
+            <option value="pptx_pip_video">🖼️ 投影片＋動畫畫中畫</option>
+            <option value="video_pip_pptx">🎬 動畫＋投影片畫中畫</option>
+          </select>
+        </label>
+        <label class="opt-label">
+          <input type="checkbox" id="chkHideConsole" onchange="setConsoleHidden(this.checked)">
+          隱藏控制台（練習僅顯示台詞；自動播放保留恢復鈕）
+        </label>
       </div>
     </div>
 
@@ -727,38 +636,32 @@
 
 <!-- ==================== STAGE / PROJECTOR VIEW ==================== -->
 <div id="stageView">
+  <video id="cartoonVideo" playsinline webkit-playsinline muted preload="auto" onclick="event.stopPropagation(); swapPipMain()"></video>
+  <button id="pipSwapBtn" onclick="event.stopPropagation(); swapPipMain()" title="互換主畫面與畫中畫">⇄ 切換</button>
   <div id="stageCanvas">
-    <div id="pptxLayer">
-      <span class="pip-tag">📄 投影片</span>
-      <button class="pip-swap-btn" onclick="event.stopPropagation(); swapPipLayers()" title="切換主畫面與畫中畫">⇄ 切換</button>
-      <div class="bg-scrim" id="bgScrim"></div>
-      <div class="stage-header" id="stageHeader" style="display:none;">
-        <div class="stage-header-left">
-          <div class="act-pill" id="actPill"></div>
-          <div class="act-title" id="actTitle"></div>
-        </div>
-        <div class="time-pill" id="timePill"></div>
-      </div>
-      <div id="sceneContent"></div>
-      <video id="stageVideo" playsinline preload="metadata"></video>
-    </div>
-
-    <div id="cartoonLayer">
-      <span class="pip-tag">🎥 走位動畫</span>
-      <button class="pip-swap-btn" onclick="event.stopPropagation(); swapPipLayers()" title="切換主畫面與畫中畫">⇄ 切換</button>
-      <video id="cartoonPipVideo" playsinline muted preload="auto"></video>
-    </div>
+    <div class="bg-scrim" id="bgScrim"></div>
+    <div id="stageVideoWrap"><video id="stageVideo" playsinline webkit-playsinline preload="metadata"></video></div>
 
     <div id="hudBar">
-      <button class="hud-btn" onclick="event.stopPropagation(); prevStep()" title="上一步 (←)">◀ 上步</button>
-      <button class="hud-btn" onclick="event.stopPropagation(); replayCurrent()" title="重播 (R)">🔁 重播</button>
-      <button class="hud-btn" id="btnHudPip" onclick="event.stopPropagation(); cyclePipMode()" title="切換4種畫中畫模式 (P)">🖼️ 投影片+動畫PiP</button>
-      <button class="hud-btn" onclick="event.stopPropagation(); toggleConsoleHidden()" title="播放中隨時隱藏控制台 (C)">👁 隱藏控制</button>
-      <button class="hud-btn" onclick="event.stopPropagation(); toggleFullscreen()" title="全屏 (F)">⛶ 全屏</button>
-      <button class="hud-btn" onclick="event.stopPropagation(); exitToSetup()" title="返回設定 (Esc)">⚙ 設定</button>
+      <button class="hud-btn" onclick="prevStep()" title="上一步 (←)">◀ 上步</button>
+      <button class="hud-btn" onclick="replayCurrent()" title="重播 (R)">🔁 重播</button>
+      <button class="hud-btn" id="btnPipMode" onclick="event.stopPropagation(); cycleDisplayMode()" title="切換畫面模式 (P)" style="display:none;">🖼️ 投影片</button>
+      <button class="hud-btn" id="btnAutoSlide" onclick="event.stopPropagation(); toggleAutoSlide()" title="切換幕間自動過渡 (A)">⏭ 幕間自動：關</button>
+      <button class="hud-btn" onclick="event.stopPropagation(); toggleConsoleHidden()" title="隱藏控制台 (C)">🙈 隱藏控制</button>
+      <button class="hud-btn" onclick="toggleFullscreen()" title="全屏 (F)">⛶ 全屏</button>
+      <button class="hud-btn" onclick="exitToSetup()" title="返回設定 (Esc)">⚙ 設定</button>
+    </div>
+    <button id="btnShowConsole" onclick="event.stopPropagation(); toggleConsoleHidden()" title="恢復顯示控制台 (C)">👁 顯示控制</button>
+
+    <div class="stage-header" id="stageHeader" style="display:none;">
+      <div class="stage-header-left">
+        <div class="act-pill" id="actPill"></div>
+        <div class="act-title" id="actTitle"></div>
+      </div>
+      <div class="time-pill" id="timePill"></div>
     </div>
 
-    <button id="btnRestoreConsole" onclick="event.stopPropagation(); toggleConsoleHidden()" title="恢復控制台顯示 (C)">👁 顯示控制</button>
+    <div id="sceneContent"></div>
     <div id="liveCueToast"></div>
 
     <div id="teleprompter">
@@ -783,8 +686,7 @@
           <button class="tp-btn" id="btnDlRec" onclick="event.stopPropagation(); downloadCurrentRecording()" style="display:none;">💾 下載錄音</button>
           <button class="tp-btn" onclick="event.stopPropagation(); prevStep()">⏮ 上一句</button>
           <button class="tp-btn" onclick="event.stopPropagation(); replayCurrent()">🔁 重播</button>
-          <button class="tp-btn" id="btnTpPip" onclick="event.stopPropagation(); cyclePipMode()">🖼️ 畫面切換</button>
-          <button class="tp-btn" onclick="event.stopPropagation(); toggleConsoleHidden()">👁 隱藏控制</button>
+          <button class="tp-btn" onclick="event.stopPropagation(); toggleConsoleHidden()" title="隱藏控制台 (C)">🙈 隱藏控制</button>
           <button class="tp-btn primary" onclick="event.stopPropagation(); nextStep()">⏭ 下一句</button>
         </div>
       </div>
@@ -799,357 +701,31 @@
 /* =====================================================================
  * INJECTED PLAY MANIFEST
  * ===================================================================== */
-const MANIFEST = {"title": "天國的宴席", "subtitle": "大筵席的比喻——只要你願意回應，天國的宴席永遠為你留著位置", "event_badge": "2027 春節福音短劇（10–15人・含壓軸歌舞）", "language": "zh-Hant", "theme": {"primary": "#8f1d24", "accent": "#f0c76e", "bg_deep": "#141014"}, "roles": [{"id": "king", "name": "國王 / 家主", "category": "stage", "tagline": "慈愛・慷慨・威嚴", "color": "#b91c1c", "avatar": "assets/avatar_king.png", "voice": {"edge": "zh-CN-YunjianNeural", "rate": "-4%", "pitch": "-5Hz", "say_fallback": "Tingting", "fx": "none"}}, {"id": "servant", "name": "總管僕人", "category": "stage", "tagline": "忠心能幹・穿針引線", "color": "#2563eb", "avatar": "assets/avatar_servant.png", "voice": {"edge": "zh-CN-YunxiNeural", "rate": "+5%", "pitch": "+1Hz", "say_fallback": "Tingting", "fx": "none"}}, {"id": "helper", "name": "小僕人", "category": "stage", "tagline": "1–2人彈性・活潑機靈", "color": "#0284c7", "avatar": "assets/avatar_helper.png", "voice": {"edge": "zh-CN-XiaoyiNeural", "rate": "+10%", "pitch": "+4Hz", "say_fallback": "Tingting", "fx": "none"}}, {"id": "guest_a", "name": "賓客甲", "category": "stage", "tagline": "買田地主（路14:18）", "color": "#d97706", "avatar": "assets/avatar_guest_a.png", "voice": {"edge": "zh-CN-YunyangNeural", "rate": "+8%", "pitch": "-2Hz", "say_fallback": "Tingting", "fx": "none"}}, {"id": "guest_b", "name": "賓客乙", "category": "stage", "tagline": "買牛商人（路14:19）", "color": "#059669", "avatar": "assets/avatar_guest_b.png", "voice": {"edge": "zh-CN-YunxiNeural", "rate": "+12%", "pitch": "-4Hz", "say_fallback": "Tingting", "fx": "none"}}, {"id": "guest_c", "name": "賓客丙", "category": "stage", "tagline": "剛娶妻的新郎（路14:20）", "color": "#db2777", "avatar": "assets/avatar_guest_c.png", "voice": {"edge": "zh-TW-YunJheNeural", "rate": "+5%", "pitch": "+2Hz", "say_fallback": "Tingting", "fx": "none"}}, {"id": "bride", "name": "新娘", "category": "stage", "tagline": "彈性搭檔・甜蜜俏皮", "color": "#ec4899", "avatar": "assets/avatar_bride.png", "voice": {"edge": "zh-TW-HsiaoChenNeural", "rate": "+6%", "pitch": "+3Hz", "say_fallback": "Tingting", "fx": "none"}}, {"id": "poor", "name": "百姓甲（貧窮）", "category": "stage", "tagline": "謙卑樸素・驚喜受邀", "color": "#7c3aed", "avatar": "assets/avatar_poor.png", "voice": {"edge": "zh-CN-XiaoxiaoNeural", "rate": "+0%", "pitch": "-1Hz", "say_fallback": "Tingting", "fx": "none"}}, {"id": "lame", "name": "百姓乙（瘸腿）", "category": "stage", "tagline": "行動不便・得著接納", "color": "#6d28d9", "avatar": "assets/avatar_lame.png", "voice": {"edge": "zh-CN-YunxiNeural", "rate": "-4%", "pitch": "-3Hz", "say_fallback": "Tingting", "fx": "none"}}, {"id": "blind", "name": "百姓丙（瞎眼）", "category": "stage", "tagline": "孤單長者・被愛觸動", "color": "#9333ea", "avatar": "assets/avatar_blind.png", "voice": {"edge": "zh-CN-XiaoxiaoNeural", "rate": "-8%", "pitch": "-6Hz", "say_fallback": "Tingting", "fx": "none"}}, {"id": "guests_more", "name": "大路客人", "category": "stage", "tagline": "2–5人空餘名額・歌舞擔當", "color": "#ea580c", "avatar": "assets/avatar_guests_more.png", "voice": {"edge": "zh-TW-HsiaoChenNeural", "rate": "+8%", "pitch": "+2Hz", "say_fallback": "Tingting", "fx": "none"}}, {"id": "chefs", "name": "王宮御廚姊妹", "category": "stage", "tagline": "2–4人廚師服帽・迎賓舞", "color": "#e11d48", "avatar": "assets/avatar_chefs.png", "voice": {"edge": "zh-TW-HsiaoChenNeural", "rate": "+8%", "pitch": "+4Hz", "say_fallback": "Tingting", "fx": "none"}}, {"id": "narrator", "name": "旁白", "category": "vo", "icon": "🎙", "color": "#0e7490", "voice": {"edge": "zh-CN-YunyangNeural", "rate": "-2%", "pitch": "-1Hz", "say_fallback": "Tingting", "fx": "none"}}], "scenes": {"cover": {"layout": "cover", "bg": "assets/bg_cover.jpg", "badge": "2027 春節福音短劇", "title": "天國的宴席", "subtitle": "大筵席的比喻（和合本：路 14:15–24・太 22:1–14）"}, "cast": {"layout": "cast", "bg": "assets/bg_cover.jpg", "act_pill": "演 員 陣 容", "title": "登場人物介紹（12–16人）", "time_pill": "含彈性名額"}, "act1": {"layout": "backdrop", "bg": "assets/bg_act1_banquet.jpg", "act_pill": "第 一 幕", "title": "盛大的預備", "time_pill": "王宮宴會廳", "pill_color": "#b02424", "footer_bar": "場景：大屏幕呈現富麗堂皇的王宮宴會廳。國王與總管僕人、小僕人正預備開席。"}, "act1_dance": {"layout": "card", "bg": "assets/bg_act1_banquet.jpg", "badge": "第 一 幕・王 宮 御 廚 迎 賓 舞（30–45 秒）", "cards": [{"style": "gold", "body": "👩‍🍳 🛎 上菜啦！凡事都齊備了，請來赴席！", "ref": "王宮御廚姊妹（2–4人穿廚師服、戴廚師帽）＋ 總管僕人・小僕人"}], "takeaway": "（註：目前所附為暫時示範配樂，正式選曲與動作將由舞蹈導演安排）"}, "scroll_card": {"layout": "card", "bg": "assets/bg_scripture.jpg", "badge": "國王的邀請函・和合本經文", "cards": [{"style": "gold", "body": "「我的筵席已經預備好了，牛和肥畜已經宰了，各樣都齊備，請你們來赴席。」", "ref": "—— 馬太福音 22:4（和合本）"}, {"style": "default", "body": "「請來吧！樣樣都齊備了。」", "ref": "—— 路加福音 14:17（和合本）"}], "takeaway": "總管僕人與小僕人高舉邀請函卷軸，前往城中邀請早已受邀的貴賓。"}, "act2": {"layout": "backdrop", "bg": "assets/bg_act2_street.jpg", "act_pill": "第 二 幕", "title": "一口同音的推辭", "time_pill": "城鎮街道", "pill_color": "#c2410c", "footer_bar": "場景：城鎮街道上。僕人依序遇見買田的、買牛做買賣的、剛娶妻的三組賓客。"}, "act3_hall": {"layout": "backdrop", "bg": "assets/bg_act1_banquet.jpg", "act_pill": "第 三 幕", "title": "恩典臨到大街小巷", "time_pill": "回到宴會廳", "pill_color": "#991b1b", "footer_bar": "場景：回到宴會廳。僕人垂頭喪氣地向國王回報，國王下令往大街小巷請客。"}, "act3_feast": {"layout": "backdrop", "bg": "assets/bg_act3_feast.jpg", "act_pill": "第 三 幕", "title": "恩典敞開・坐滿我的屋子", "time_pill": "大街小巷 → 宴會廳", "pill_color": "#2a7d56", "footer_bar": "動作：僕人領街頭百姓甲乙丙與大路客人（2–5人）披上喜筵披肩，歡喜入席！"}, "act4_closing": {"layout": "card", "bg": "assets/bg_scripture.jpg", "badge": "第 四 幕・結 語 與 經 文（和 合 本）", "cards": [{"style": "gold", "body": "「快出去，到城裡大街小巷，領那貧窮的、殘廢的、瞎眼的、瘸腿的來。」……「你出去到路上和籬笆那裡，勉強人進來，坐滿我的屋子。」", "ref": "—— 路加福音 14:21, 23（和合本）"}, {"style": "default", "body": "「所以你們要往岔路口上去，凡遇見的，都召來赴席。」……「筵席上就坐滿了客。」", "ref": "—— 馬太福音 22:9–10（和合本）"}], "takeaway": "「在神國裡吃飯的有福了！」（路 14:15）只要你願意回應，天國的宴席永遠為你留著位置！"}, "act5_dance": {"layout": "card", "bg": "assets/bg_cover.jpg", "badge": "壓 軸 敬 拜 歌 舞・約 書 亞 樂 團", "cards": [{"style": "gold", "body": "🎵《父的筵席 / Feast of the Father》\n「父已預備筵席，等著他兒女；父為我們預備筵席，等著他兒女回到懷裡」", "ref": "約書亞樂團 ft. 陳州邦、璽恩 SiEnVanessa（Acoustic Live）"}, {"style": "default", "body": "「我們是神的兒女，不活在恐懼裡；真理已戰勝謊言，我們已得著自由\n我的被造有祢的心意，祢對我的愛永無止盡」", "ref": "詞曲：江庭宜、曹之懿、曾晨恩、蔣孟平"}], "takeaway": "全體 12–16 人感恩與全心敬拜舞蹈（動作由舞蹈同工設計），邀請全場會眾一同回應天父的邀請！"}, "finale": {"layout": "finale", "bg": "assets/bg_cover.jpg", "badge": "劇 終 謝 幕", "title": "天國的宴席，永遠為你留著位置！", "box_lines": ["「在神國裡吃飯的有福了！」—— 路加福音 14:15", "2027 新春蒙恩・主恩滿溢・平安喜樂！"]}}, "timeline": [{"id": "S01", "act": "cover", "act_label": "開場片頭", "kind": "slide", "scene": "cover", "role": "sfx", "dir": "開演前停留", "text": "開場片頭：《天國的宴席》"}, {"id": "S02", "act": "cast", "act_label": "登場人物介紹", "kind": "slide", "scene": "cast", "role": "sfx", "dir": "主持人介紹 10–15 位演員陣容（含彈性空餘名額）", "text": "登場人物介紹"}, {"id": "S03", "act": "act1", "act_label": "第一幕：盛大的預備", "kind": "slide", "scene": "act1", "role": "sfx", "dir": "場景：大屏幕呈現王宮宴會廳（舞台保持空曠不擺桌子）。國王站在台前滿臉期待，僕人們熱鬧籌備。", "text": "第一幕：盛大的預備"}, {"id": "V01", "act": "act1", "act_label": "第一幕：盛大的預備", "kind": "vo", "scene": "act1", "role": "narrator", "dir": "溫暖敘事・開場引導（和合本路14:15–16、太22:2）", "text": "主耶穌曾經講過一個關於「天國宴席」的比喻。同席的有一人對耶穌說：「在神國裡吃飯的有福了！」耶穌就說：「天國好比一個王，為他兒子擺設娶親的筵席，請了許多客，預備了上好的牛羊和美酒，要邀請大家一同享受喜樂。」", "tts_text": "主耶穌曾經講過一個關於天國宴席的比喻。同席的有一人對耶穌說：在神國裡吃飯的有福了！耶穌就說：天國好比一個王，為他兒子擺設娶親的筵席，請了許多客，預備了上好的牛羊和美酒，要邀請大家一同享受喜樂。", "audio": "audio/lines/V01.mp3", "audio_sets": {"ai": "audio/lines/V01.mp3"}}, {"id": "L01", "act": "act1", "act_label": "第一幕：盛大的預備", "kind": "line", "scene": "act1", "role": "king", "dir": "環視大屏幕中的豐盛宴會廳，張開雙臂滿臉喜悅", "text": "太好了！你們看，我的筵席已經預備好了，牛和肥畜已經宰了，各樣都齊備！", "tts_text": "太好了！你們看，我的筵席已經預備好了，牛和肥畜已經宰了，各樣都齊備！", "audio": "audio/lines/L01.mp3", "audio_sets": {"ai": "audio/lines/L01.mp3"}}, {"id": "L02", "act": "act1", "act_label": "第一幕：盛大的預備", "kind": "line", "scene": "act1", "role": "helper", "dir": "忍不住吞口水，興奮地指著大屏幕上的豐盛宴席與佳餚托盤", "text": "哇，國王！這場大筵席也太豐盛了吧！比過年吃團圓飯還要豪華十倍呢！", "tts_text": "哇，國王！這場大筵席也太豐盛了吧！比過年吃團圓飯還要豪華十倍呢！", "audio": "audio/lines/L02.mp3", "audio_sets": {"ai": "audio/lines/L02.mp3"}}, {"id": "S03b", "act": "act1", "act_label": "第一幕：盛大的預備", "kind": "slide", "scene": "act1_dance", "role": "sfx", "dir": "【第一段舞蹈】2–4 位姊妹穿廚師服、戴廚師帽端著豐盛佳餚托盤上場，與總管僕人、小僕人共跳 38 秒 Inviting 迎賓舞！", "text": "第一幕插曲：王宮御廚「請來赴席」迎賓上菜舞（38 秒）"}, {"id": "D01", "act": "act1", "act_label": "第一幕：盛大的預備", "kind": "bgm", "scene": "act1_dance", "role": "sfx", "dir": "【暫時配樂】38 秒暫時示範舞曲（後續將由舞蹈導演正式選曲與安排編舞）", "text": "王宮御廚迎賓舞・暫時示範配樂（38 秒，待舞蹈導演安排）", "audio": "audio/01b_act1_chef_invite_dance.mp3"}, {"id": "L02b", "act": "act1", "act_label": "第一幕：盛大的預備", "kind": "line", "scene": "act1_dance", "role": "chefs", "dir": "迎賓舞結束定格燦笑，高舉托盤齊聲宣告", "text": "國王，山珍海味都備齊了！樣樣都齊備了，請大家來赴席吧！", "tts_text": "國王，山珍海味都備齊了！樣樣都齊備了，請大家來赴席吧！", "audio": "audio/lines/L02b.mp3", "audio_sets": {"ai": "audio/lines/L02b.mp3"}}, {"id": "L03", "act": "act1", "act_label": "第一幕：盛大的預備", "kind": "line", "scene": "act1", "role": "king", "dir": "慈愛大笑，遞過金色邀請函卷軸", "text": "哈哈，這可是我為兒子擺設的大喜筵，當然要把最好的拿出來！總管啊，到了坐席的時候了，快帶上小僕人去通知那些早就受邀的貴賓，對他們說：「請來吧！樣樣都齊備了！」", "tts_text": "哈哈，這可是我為兒子擺設的大喜筵，當然要把最好的拿出來！總管啊，到了坐席的時候了，快帶上小僕人去通知那些早就受邀的貴賓，對他們說：請來吧！樣樣都齊備了！", "audio": "audio/lines/L03.mp3", "audio_sets": {"ai": "audio/lines/L03.mp3"}}, {"id": "L04", "act": "act1", "act_label": "第一幕：盛大的預備", "kind": "line", "scene": "act1", "role": "servant", "dir": "雙手接過卷軸，鄭重鞠躬", "text": "遵命，國王！貴賓們早就收到請帖了，聽見開席一定高興得立刻趕來！", "tts_text": "遵命，國王！貴賓們早就收到請帖了，聽見開席一定高興得立刻趕來！", "audio": "audio/lines/L04.mp3", "audio_sets": {"ai": "audio/lines/L04.mp3"}}, {"id": "L05", "act": "act1", "act_label": "第一幕：盛大的預備", "kind": "line", "scene": "act1", "role": "helper", "dir": "拍拍胸脯，精神抖擻", "text": "交給我們吧！我們這就去請貴賓們入席！", "tts_text": "交給我們吧！我們這就去請貴賓們入席！", "audio": "audio/lines/L05.mp3", "audio_sets": {"ai": "audio/lines/L05.mp3"}}, {"id": "S04", "act": "act1", "act_label": "第一幕：盛大的預備", "kind": "slide", "scene": "scroll_card", "role": "sfx", "dir": "過場畫面：國王的邀請函卷軸（太22:4・路14:17）", "text": "國王的邀請函：「請來吧！樣樣都齊備了。」"}, {"id": "S05", "act": "act2", "act_label": "第二幕：一口同音的推辭", "kind": "slide", "scene": "act2", "role": "sfx", "dir": "場景：城鎮街道上。總管僕人與小僕人依序遇見三組貴賓。", "text": "第二幕：一口同音的推辭"}, {"id": "L06", "act": "act2", "act_label": "第二幕：一口同音的推辭", "kind": "line", "scene": "act2", "role": "servant", "dir": "熱情地走到賓客甲面前，展開卷軸", "text": "這位老爺，大好消息！國王的娶親大筵席已經預備好了，牛和肥畜都宰了，請您現在就跟我去赴席吧！", "tts_text": "這位老爺，大好消息！國王的娶親大筵席已經預備好了，牛和肥畜都宰了，請您現在就跟我去赴席吧！", "audio": "audio/lines/L06.mp3", "audio_sets": {"ai": "audio/lines/L06.mp3"}}, {"id": "L07", "act": "act2", "act_label": "第二幕：一口同音的推辭", "kind": "line", "scene": "act2", "role": "guest_a", "dir": "拿著地契紙張猛看，揮揮手", "text": "哎呀，真不巧！你看，我剛剛買了一塊黃金地段的好田地，聽說旁邊還要修大馬路，現在非得親自去看看不可！", "tts_text": "哎呀，真不巧！你看，我剛剛買了一塊黃金地段的好田地，聽說旁邊還要修大馬路，現在非得親自去看看不可！", "audio": "audio/lines/L07.mp3", "audio_sets": {"ai": "audio/lines/L07.mp3"}}, {"id": "L08", "act": "act2", "act_label": "第二幕：一口同音的推辭", "kind": "line", "scene": "act2", "role": "helper", "dir": "急忙勸說", "text": "老爺，田地又不會長腳跑掉，明天再看嘛！國王的大筵席錯過可就太可惜了！", "tts_text": "老爺，田地又不會長腳跑掉，明天再看嘛！國王的大筵席錯過可就太可惜了！", "audio": "audio/lines/L08.mp3", "audio_sets": {"ai": "audio/lines/L08.mp3"}}, {"id": "L09", "act": "act2", "act_label": "第二幕：一口同音的推辭", "kind": "line", "scene": "act2", "role": "guest_a", "dir": "抱緊地契，快步轉身走開", "text": "不行不行，晚一步我心裡不踏實！請你代我向國王說聲抱歉——請你准我辭了！", "tts_text": "不行不行，晚一步我心裡不踏實！請你代我向國王說聲抱歉，請你准我辭了！", "audio": "audio/lines/L09.mp3", "audio_sets": {"ai": "audio/lines/L09.mp3"}}, {"id": "L09b", "act": "act2", "act_label": "第二幕：一口同音的推辭", "kind": "line", "scene": "act2", "role": "chefs", "dir": "在台側探頭旁觀，舉起托盤／鍋鏟一臉錯愕齊聲感嘆（留白讓觀眾體會拒絕的非理性）", "text": "啊？！不會吧？！", "tts_text": "啊？！不會吧？！", "audio": "audio/lines/L09b.mp3", "audio_sets": {"ai": "audio/lines/L09b.mp3"}}, {"id": "L10", "act": "act2", "act_label": "第二幕：一口同音的推辭", "kind": "line", "scene": "act2", "role": "servant", "dir": "無奈搖頭，轉向焦急的賓客乙", "text": "這位老闆，好消息！國王擺設了極其豐盛的大筵席，樣樣都齊備了，請您快來赴席吧！", "tts_text": "這位老闆，好消息！國王擺設了極其豐盛的大筵席，樣樣都齊備了，請您快來赴席吧！", "audio": "audio/lines/L10.mp3", "audio_sets": {"ai": "audio/lines/L10.mp3"}}, {"id": "L11", "act": "act2", "act_label": "第二幕：一口同音的推辭", "kind": "line", "scene": "act2", "role": "guest_b", "dir": "抱著牛玩具／算盤，一臉焦急", "text": "哎喲，不行不行！我剛買了五對壯牛，花了我一大筆本錢，正要去試一試牠們好不好用、能不能幫我拉貨賺大錢呢！", "tts_text": "哎喲，不行不行！我剛買了五對壯牛，花了我一大筆本錢，正要去試一試牠們好不好用、能不能幫我拉貨賺大錢呢！", "audio": "audio/lines/L11.mp3", "audio_sets": {"ai": "audio/lines/L11.mp3"}}, {"id": "L12", "act": "act2", "act_label": "第二幕：一口同音的推辭", "kind": "line", "scene": "act2", "role": "helper", "dir": "熱情勸說", "text": "老闆，今天大喜的日子，就歇一歇嘛！國王免費請客喔！", "tts_text": "老闆，今天大喜的日子，就歇一歇嘛！國王免費請客喔！", "audio": "audio/lines/L12.mp3", "audio_sets": {"ai": "audio/lines/L12.mp3"}}, {"id": "L13", "act": "act2", "act_label": "第二幕：一口同音的推辭", "kind": "line", "scene": "act2", "role": "guest_b", "dir": "揮手打斷，邊看錶急忙跑走", "text": "免費也得有空啊！做買賣要緊，耽誤一筆生意損失可大了！請你准我辭了，我沒空去！", "tts_text": "免費也得有空啊！做買賣要緊，耽誤一筆生意損失可大了！請你准我辭了，我沒空去！", "audio": "audio/lines/L13.mp3", "audio_sets": {"ai": "audio/lines/L13.mp3"}}, {"id": "L13b", "act": "act2", "act_label": "第二幕：一口同音的推辭", "kind": "line", "scene": "act2", "role": "chefs", "dir": "同步抱頭搖頭，不可置信地齊聲短嘆！", "text": "哎呀！怎麼這樣啊？！", "tts_text": "哎呀！怎麼這樣啊？！", "audio": "audio/lines/L13b.mp3", "audio_sets": {"ai": "audio/lines/L13b.mp3"}}, {"id": "L14", "act": "act2", "act_label": "第二幕：一口同音的推辭", "kind": "line", "scene": "act2", "role": "servant", "dir": "嘆氣，走到賓客丙和新娘面前", "text": "這位先生，國王誠心邀請您參加娶親的喜筵，各樣都齊備了，這可是千載難逢的福氣，千萬別錯過啊！", "tts_text": "這位先生，國王誠心邀請您參加娶親的喜筵，各樣都齊備了，這可是千載難逢的福氣，千萬別錯過啊！", "audio": "audio/lines/L14.mp3", "audio_sets": {"ai": "audio/lines/L14.mp3"}}, {"id": "L15", "act": "act2", "act_label": "第二幕：一口同音的推辭", "kind": "line", "scene": "act2", "role": "guest_c", "dir": "甜蜜地看著手上的花，又看看身旁的新娘", "text": "真不好意思！我才剛娶了妻子，正要陪太太去度蜜月呢，怎麼能去參加宴會？所以我不能去！", "tts_text": "真不好意思！我才剛娶了妻子，正要陪太太去度蜜月呢，怎麼能去參加宴會？所以我不能去！", "audio": "audio/lines/L15.mp3", "audio_sets": {"ai": "audio/lines/L15.mp3"}}, {"id": "L16", "act": "act2", "act_label": "第二幕：一口同音的推辭", "kind": "line", "scene": "act2", "role": "bride", "dir": "挽著新郎手臂，笑盈盈揮手離開", "text": "就是嘛！我們蜜月機票都訂好了，還要去拍美美的照片呢！代我們跟國王說聲恭喜，拜拜啦！", "tts_text": "就是嘛！我們蜜月機票都訂好了，還要去拍美美的照片呢！代我們跟國王說聲恭喜，拜拜啦！", "audio": "audio/lines/L16.mp3", "audio_sets": {"ai": "audio/lines/L16.mp3"}}, {"id": "L16b", "act": "act2", "act_label": "第二幕：一口同音的推辭", "kind": "line", "scene": "act2", "role": "chefs", "dir": "集體扶額攤手、惋惜齊聲短嘆！", "text": "天哪！太可惜啦！", "tts_text": "天哪！太可惜啦！", "audio": "audio/lines/L16b.mp3", "audio_sets": {"ai": "audio/lines/L16b.mp3"}}, {"id": "L17", "act": "act2", "act_label": "第二幕：一口同音的推辭", "kind": "line", "scene": "act2", "role": "helper", "dir": "愣在原地，一臉委屈", "text": "總管，怎麼會這樣？有的去看田，有的做買賣，有的剛娶妻……怎麼眾人一口同音地推辭，一個也不肯來啊？", "tts_text": "總管，怎麼會這樣？有的去看田，有的做買賣，有的剛娶妻，怎麼眾人一口同音地推辭，一個也不肯來啊？", "audio": "audio/lines/L17.mp3", "audio_sets": {"ai": "audio/lines/L17.mp3"}}, {"id": "L18", "act": "act2", "act_label": "第二幕：一口同音的推辭", "kind": "line", "scene": "act2", "role": "servant", "dir": "垂頭喪氣，捲起邀請函", "text": "唉，我們快回去向國王如實回報吧……", "tts_text": "唉，我們快回去向國王如實回報吧。", "audio": "audio/lines/L18.mp3", "audio_sets": {"ai": "audio/lines/L18.mp3"}}, {"id": "S06", "act": "act3", "act_label": "第三幕：恩典臨到大街小巷", "kind": "slide", "scene": "act3_hall", "role": "sfx", "dir": "場景：回到宴會廳。總管僕人與小僕人垂頭喪氣回報。", "text": "第三幕：恩典臨到大街小巷"}, {"id": "L19", "act": "act3", "act_label": "第三幕：恩典臨到大街小巷", "kind": "line", "scene": "act3_hall", "role": "servant", "dir": "跪下或深深鞠躬，滿臉愧疚", "text": "主啊，對不起……原本受邀的貴賓，一個個都找藉口推辭了。一個到自己田裡去，一個做買賣去，還有一個說剛娶了妻，沒有一個人願意來。", "tts_text": "主啊，對不起。原本受邀的貴賓，一個個都找藉口推辭了。一個到自己田裡去，一個做買賣去，還有一個說剛娶了妻，沒有一個人願意來。", "audio": "audio/lines/L19.mp3", "audio_sets": {"ai": "audio/lines/L19.mp3"}}, {"id": "L20", "act": "act3", "act_label": "第三幕：恩典臨到大街小巷", "kind": "line", "scene": "act3_hall", "role": "king", "dir": "既心痛又威嚴地宣告", "text": "喜筵已經齊備，只是先前所召的人看輕我的恩典，他們不配！總管、小僕人，聽我的吩咐！", "tts_text": "喜筵已經齊備，只是先前所召的人看輕我的恩典，他們不配！總管、小僕人，聽我的吩咐！", "audio": "audio/lines/L20.mp3", "audio_sets": {"ai": "audio/lines/L20.mp3"}}, {"id": "L21", "act": "act3", "act_label": "第三幕：恩典臨到大街小巷", "kind": "line", "scene": "act3_hall", "role": "servant", "dir": "立刻抬頭挺胸", "text": "是，主啊！請吩咐！", "tts_text": "是，主啊！請吩咐！", "audio": "audio/lines/L21.mp3", "audio_sets": {"ai": "audio/lines/L21.mp3"}}, {"id": "L22", "act": "act3", "act_label": "第三幕：恩典臨到大街小巷", "kind": "line", "scene": "act3_hall", "role": "king", "dir": "張開雙臂，充滿慈愛與決心（路14:21、太22:9）", "text": "你們快出去，到城裡大街小巷，領那貧窮的、殘廢的、瞎眼的、瘸腿的來！往岔路口上去，凡遇見的，無論是誰，通通都召來赴席！我要讓我的屋子坐滿人！", "tts_text": "你們快出去，到城裡大街小巷，領那貧窮的、殘廢的、瞎眼的、瘸腿的來！往岔路口上去，凡遇見的，無論是誰，通通都召來赴席！我要讓我的屋子坐滿人！", "audio": "audio/lines/L22.mp3", "audio_sets": {"ai": "audio/lines/L22.mp3"}}, {"id": "L23", "act": "act3", "act_label": "第三幕：恩典臨到大街小巷", "kind": "line", "scene": "act3_hall", "role": "helper", "dir": "眼睛一亮，精神大振", "text": "太好了！國王，我這就帶上您預備的喜筵披肩，去大街小巷把大家全都請進來！", "tts_text": "太好了！國王，我這就帶上您預備的喜筵披肩，去大街小巷把大家全都請進來！", "audio": "audio/lines/L23.mp3", "audio_sets": {"ai": "audio/lines/L23.mp3"}}, {"id": "S07", "act": "act3", "act_label": "第三幕：恩典臨到大街小巷", "kind": "slide", "scene": "act3_feast", "role": "sfx", "dir": "動作：僕人到街頭與台下熱情招呼街頭百姓甲乙丙與大路客人！", "text": "恩典敞開・坐滿我的屋子"}, {"id": "L24", "act": "act3", "act_label": "第三幕：恩典臨到大街小巷", "kind": "line", "scene": "act3_feast", "role": "servant", "dir": "熱情招呼街頭百姓甲、乙、丙", "text": "各位朋友！國王為兒子擺設了盛大的喜筵，免費邀請你們進去赴席，還為每位客人都預備了嶄新的禮服披肩，快跟我來吧！", "tts_text": "各位朋友！國王為兒子擺設了盛大的喜筵，免費邀請你們進去赴席，還為每位客人都預備了嶄新的禮服披肩，快跟我來吧！", "audio": "audio/lines/L24.mp3", "audio_sets": {"ai": "audio/lines/L24.mp3"}}, {"id": "L25", "act": "act3", "act_label": "第三幕：恩典臨到大街小巷", "kind": "line", "scene": "act3_feast", "role": "poor", "dir": "驚訝又自卑地指著自己", "text": "我……我嗎？我身無分文，連一件像樣的衣服都沒有，我真的可以進王宮嗎？", "tts_text": "我、我嗎？我身無分文，連一件像樣的衣服都沒有，我真的可以進王宮嗎？", "audio": "audio/lines/L25.mp3", "audio_sets": {"ai": "audio/lines/L25.mp3"}}, {"id": "L26", "act": "act3", "act_label": "第三幕：恩典臨到大街小巷", "kind": "line", "scene": "act3_feast", "role": "lame", "dir": "拄著拐杖，遲疑搖頭", "text": "我腿腳不方便，走得又慢，平日裡大家都躲著我……國王怎麼會想請我們這樣的人呢？", "tts_text": "我腿腳不方便，走得又慢，平日裡大家都躲著我，國王怎麼會想請我們這樣的人呢？", "audio": "audio/lines/L26.mp3", "audio_sets": {"ai": "audio/lines/L26.mp3"}}, {"id": "L27", "act": "act3", "act_label": "第三幕：恩典臨到大街小巷", "kind": "line", "scene": "act3_feast", "role": "blind", "dir": "摸索著抬起頭，聲音微顫而感動", "text": "我眼睛看不見，一個人孤單了好久，好久沒有人記得我的名字了……這是真的嗎？", "tts_text": "我眼睛看不見，一個人孤單了好久，好久沒有人記得我的名字了，這是真的嗎？", "audio": "audio/lines/L27.mp3", "audio_sets": {"ai": "audio/lines/L27.mp3"}}, {"id": "L28", "act": "act3", "act_label": "第三幕：恩典臨到大街小巷", "kind": "line", "scene": "act3_feast", "role": "helper", "dir": "上前扶住百姓丙，為三人披上喜筵圍巾／披肩", "text": "當然是真的！國王說了，不看出身、不收分文，只要願意來，這席上就有你們的位置！走，我們扶您上去！", "tts_text": "當然是真的！國王說了，不看出身、不收分文，只要願意來，這席上就有你們的位置！走，我們扶您上去！", "audio": "audio/lines/L28.mp3", "audio_sets": {"ai": "audio/lines/L28.mp3"}}, {"id": "L28b", "act": "act3", "act_label": "第三幕：恩典臨到大街小巷", "kind": "line", "scene": "act3_feast", "role": "all", "dir": "國王、僕人們、王宮御廚姊妹與街頭百姓全體拍手夾道歡迎、齊聲短呼慶祝白白得來的恩典！", "text": "太棒了！歡迎回家！", "tts_text": "太棒了！歡迎回家！", "audio": "audio/lines/L28b.mp3", "audio_sets": {"ai": "audio/lines/L28b.mp3"}}, {"id": "L29", "act": "act3", "act_label": "第三幕：恩典臨到大街小巷", "kind": "line", "scene": "act3_feast", "role": "servant", "dir": "攙扶大家上台站定並與國王擁抱後，欣喜向國王回報（路14:22）", "text": "主啊，你所吩咐的已經辦了，大家都高高興興地來了——而且，你看，還有空座呢！", "tts_text": "主啊，你所吩咐的已經辦了，大家都高高興興地來了，而且，你看，還有空座呢！", "audio": "audio/lines/L29.mp3", "audio_sets": {"ai": "audio/lines/L29.mp3"}}, {"id": "L30", "act": "act3", "act_label": "第三幕：恩典臨到大街小巷", "kind": "line", "scene": "act3_feast", "role": "king", "dir": "笑容滿面，揮手指向台下與每一張餐桌（呼應路14:23）", "text": "太好了！我的屋子還很大，恩典也多得滿溢出來！你們快走下台去，把台下和桌邊的弟兄姊妹、新朋友們都熱情請上台來，坐滿我的屋子！", "tts_text": "太好了！我的屋子還很大，恩典也多得滿溢出來！你們快走下台去，把台下和桌邊的弟兄姊妹、新朋友們都熱情請上台來，坐滿我的屋子！", "audio": "audio/lines/L30.mp3", "audio_sets": {"ai": "audio/lines/L30.mp3"}}, {"id": "L31", "act": "act3", "act_label": "第三幕：恩典臨到大街小巷", "kind": "line", "scene": "act3_feast", "role": "helper", "dir": "與總管僕人走下舞台穿梭到觀眾餐桌旁，熱情邀請台下弟兄姊妹與慕道友上台！", "text": "台下的弟兄姊妹！桌邊的每一位新朋友！別害羞、別客氣！這場春節天國大筵席還有空位，快跟我們一起上台赴席吧！", "tts_text": "台下的弟兄姊妹！桌邊的每一位新朋友！別害羞、別客氣！這場春節天國大筵席還有空位，快跟我們一起上台赴席吧！", "audio": "audio/lines/L31.mp3", "audio_sets": {"ai": "audio/lines/L31.mp3"}}, {"id": "L32", "act": "act3", "act_label": "第三幕：恩典臨到大街小巷", "kind": "line", "scene": "act3_feast", "role": "guests_more", "dir": "台下被邀請的慕道友、新朋友與帶動同工（2–5人）歡喜走上台，披上喜筵披肩列隊同歡", "text": "真的免費嗎？連我們也能上台參加國王的筵席？太好了，我們來了！", "tts_text": "真的免費嗎？連我們也能上台參加國王的筵席？太好了，我們來了！", "audio": "audio/lines/L32.mp3", "audio_sets": {"ai": "audio/lines/L32.mp3"}}, {"id": "L32b", "act": "act3", "act_label": "第三幕：恩典臨到大街小巷", "kind": "line", "scene": "act3_feast", "role": "all", "dir": "國王、僕人們、王宮御廚姊妹、街頭百姓與剛上台的慕道友／弟兄姊妹全體拍手擊掌、齊聲歡呼！", "text": "太好了！歡迎歡迎！恭喜入席！", "tts_text": "太好了！歡迎歡迎！恭喜入席！", "audio": "audio/lines/L32b.mp3", "audio_sets": {"ai": "audio/lines/L32b.mp3"}}, {"id": "L33", "act": "act3", "act_label": "第三幕：恩典臨到大街小巷", "kind": "line", "scene": "act3_feast", "role": "king", "dir": "張開雙臂，笑容滿面", "text": "歡迎你們每一位！無論你是誰、從哪裡來，這豐盛的筵席都是為你們預備的，請盡情享用吧！", "tts_text": "歡迎你們每一位！無論你是誰、從哪裡來，這豐盛的筵席都是為你們預備的，請盡情享用吧！", "audio": "audio/lines/L33.mp3", "audio_sets": {"ai": "audio/lines/L33.mp3"}}, {"id": "L34", "act": "act3", "act_label": "第三幕：恩典臨到大街小巷", "kind": "line", "scene": "act3_feast", "role": "all", "dir": "街頭百姓與大路客人全體舉杯齊聲歡呼", "text": "謝謝國王！在神國裡吃飯的有福了！這真是太美好了！", "tts_text": "謝謝國王！在神國裡吃飯的有福了！這真是太美好了！", "audio": "audio/lines/L34.mp3", "audio_sets": {"ai": "audio/lines/L34.mp3"}}, {"id": "S08", "act": "act4", "act_label": "第四幕：結語與福音邀請", "kind": "slide", "scene": "act4_closing", "role": "sfx", "dir": "全體演員在台上列隊微笑定格，旁白走到台前", "text": "第四幕：結語與經文"}, {"id": "V02", "act": "act4", "act_label": "第四幕：結語與福音邀請", "kind": "vo", "scene": "act4_closing", "role": "narrator", "dir": "誠摯溫暖・面向全場會眾", "text": "親愛的朋友，剛才這段《路加福音》14 章與《馬太福音》22 章的比喻裡，那位慈愛又慷慨的國王，就是創造天地、深愛我們的上帝；而這場豐盛的娶親筵席，就是主耶穌用生命為我們預備的天國救恩與永恆福樂。上帝早已為我們預備了最美好的恩典和義袍，並且向每一個人發出免費的邀請。新的一年，不要讓忙碌、田產、生意或生活瑣事，成為我們拒絕上帝的藉口——只要你願意敞開心回應，天國的宴席，永遠為你留著位置！", "tts_text": "親愛的朋友，剛才這段路加福音十四章與馬太福音二十二章的比喻裡，那位慈愛又慷慨的國王，就是創造天地、深愛我們的上帝；而這場豐盛的娶親筵席，就是主耶穌用生命為我們預備的天國救恩與永恆福樂。上帝早已為我們預備了最美好的恩典和義袍，並且向每一個人發出免費的邀請。新的一年，不要讓忙碌、田產、生意或生活瑣事，成為我們拒絕上帝的藉口。只要你願意敞開心回應，天國的宴席，永遠為你留著位置！", "audio": "audio/lines/V02.mp3", "audio_sets": {"ai": "audio/lines/V02.mp3"}}, {"id": "S09", "act": "act5_dance", "act_label": "第五幕：壓軸敬拜歌舞《父的筵席》", "kind": "slide", "scene": "act5_dance", "role": "sfx", "dir": "全體 10–15 位演員列隊，準備進入壓軸敬拜歌舞《父的筵席》！", "text": "第五幕：壓軸敬拜歌舞《父的筵席 / Feast of the Father》"}, {"id": "L35", "act": "act5_dance", "act_label": "第五幕：壓軸敬拜歌舞《父的筵席》", "kind": "line", "scene": "act5_dance", "role": "servant", "dir": "舉起雙手帶動全場拍手，準備啟動《父的筵席》敬拜音樂！", "text": "各位弟兄姊妹、新朋友們，伸出你的雙手，一起來赴天國的喜樂宴席吧！", "tts_text": "各位弟兄姊妹、新朋友們，伸出你的雙手，一起來赴天國的喜樂宴席吧！", "audio": "audio/lines/L35.mp3", "audio_sets": {"ai": "audio/lines/L35.mp3"}}, {"id": "B01", "act": "act5_dance", "act_label": "第五幕：壓軸敬拜歌舞《父的筵席》", "kind": "bgm", "scene": "act5_dance", "role": "sfx", "dir": "全屏播放約書亞樂團《父的筵席》(Acoustic Live) 官方歌詞 MV！讓台下觀眾與線上網友都能清楚看見歌詞一同頌讚（若需精簡版，唱完第一輪副歌後按下一頁切入謝幕）", "text": "全屏播放官方歌詞 MV：《父的筵席 / Feast of the Father》（約書亞樂團，5:01）", "audio": "audio/03_finale_feast_of_the_father.mp3", "video": "video/【父的筵席 _ Feast of the Father】(Acoustic Live) 官方歌詞MV - 約書亞樂團 ft. 陳州邦、璽恩 SiEnVanessa.mp4"}, {"id": "S10", "act": "finale", "act_label": "劇終謝幕", "kind": "slide", "scene": "finale", "role": "sfx", "dir": "歌舞定格，全體 10–15 位演員鞠躬拜年謝幕！", "text": "劇終謝幕・2027 新春蒙恩"}, {"id": "L36", "act": "finale", "act_label": "劇終謝幕", "kind": "line", "scene": "finale", "role": "all", "dir": "全體 10–15 位演員作揖燦笑，齊聲向會眾拜年！", "text": "祝大家 2027 新春快樂、主恩滿溢！", "tts_text": "祝大家二零二七新春快樂、主恩滿溢！", "audio": "audio/lines/L36.mp3", "audio_sets": {"ai": "audio/lines/L36.mp3"}}]};
+const MANIFEST = {"title": "天國的宴席", "subtitle": "大筵席的比喻——只要你願意回應，天國的宴席永遠為你留著位置", "event_badge": "2027 春節福音短劇（10–15人・含壓軸歌舞）", "language": "zh-Hant", "theme": {"primary": "#8f1d24", "accent": "#f0c76e", "bg_deep": "#141014"}, "roles": [{"id": "king", "name": "國王 / 家主", "category": "stage", "tagline": "慈愛・慷慨・威嚴", "color": "#b91c1c", "avatar": "assets/avatar_king.png", "voice": {"edge": "zh-CN-YunjianNeural", "rate": "-4%", "pitch": "-5Hz", "say_fallback": "Tingting", "fx": "none"}}, {"id": "servant", "name": "總管僕人", "category": "stage", "tagline": "忠心能幹・穿針引線", "color": "#2563eb", "avatar": "assets/avatar_servant.png", "voice": {"edge": "zh-CN-YunxiNeural", "rate": "+5%", "pitch": "+1Hz", "say_fallback": "Tingting", "fx": "none"}}, {"id": "helper", "name": "小僕人", "category": "stage", "tagline": "1–2人彈性・活潑機靈", "color": "#0284c7", "avatar": "assets/avatar_helper.png", "voice": {"edge": "zh-CN-XiaoyiNeural", "rate": "+10%", "pitch": "+4Hz", "say_fallback": "Tingting", "fx": "none"}}, {"id": "guest_a", "name": "賓客甲", "category": "stage", "tagline": "買田地主（路14:18）", "color": "#d97706", "avatar": "assets/avatar_guest_a.png", "voice": {"edge": "zh-CN-YunyangNeural", "rate": "+8%", "pitch": "-2Hz", "say_fallback": "Tingting", "fx": "none"}}, {"id": "guest_b", "name": "賓客乙", "category": "stage", "tagline": "買牛商人（路14:19）", "color": "#059669", "avatar": "assets/avatar_guest_b.png", "voice": {"edge": "zh-CN-YunxiNeural", "rate": "+12%", "pitch": "-4Hz", "say_fallback": "Tingting", "fx": "none"}}, {"id": "guest_c", "name": "賓客丙", "category": "stage", "tagline": "剛娶妻的新郎（路14:20）", "color": "#db2777", "avatar": "assets/avatar_guest_c.png", "voice": {"edge": "zh-TW-YunJheNeural", "rate": "+5%", "pitch": "+2Hz", "say_fallback": "Tingting", "fx": "none"}}, {"id": "bride", "name": "新娘", "category": "stage", "tagline": "彈性搭檔・甜蜜俏皮", "color": "#ec4899", "avatar": "assets/avatar_bride.png", "voice": {"edge": "zh-TW-HsiaoChenNeural", "rate": "+6%", "pitch": "+3Hz", "say_fallback": "Tingting", "fx": "none"}}, {"id": "poor", "name": "百姓甲（貧窮）", "category": "stage", "tagline": "謙卑樸素・驚喜受邀", "color": "#7c3aed", "avatar": "assets/avatar_poor.png", "voice": {"edge": "zh-CN-XiaoxiaoNeural", "rate": "+0%", "pitch": "-1Hz", "say_fallback": "Tingting", "fx": "none"}}, {"id": "lame", "name": "百姓乙（瘸腿）", "category": "stage", "tagline": "行動不便・得著接納", "color": "#6d28d9", "avatar": "assets/avatar_lame.png", "voice": {"edge": "zh-CN-YunxiNeural", "rate": "-4%", "pitch": "-3Hz", "say_fallback": "Tingting", "fx": "none"}}, {"id": "blind", "name": "百姓丙（瞎眼）", "category": "stage", "tagline": "孤單長者・被愛觸動", "color": "#9333ea", "avatar": "assets/avatar_blind.png", "voice": {"edge": "zh-CN-XiaoxiaoNeural", "rate": "-8%", "pitch": "-6Hz", "say_fallback": "Tingting", "fx": "none"}}, {"id": "guests_more", "name": "大路客人", "category": "stage", "tagline": "2–5人空餘名額・歌舞擔當", "color": "#ea580c", "avatar": "assets/avatar_guests_more.png", "voice": {"edge": "zh-TW-HsiaoChenNeural", "rate": "+8%", "pitch": "+2Hz", "say_fallback": "Tingting", "fx": "none"}}, {"id": "chefs", "name": "王宮御廚姊妹", "category": "stage", "tagline": "2–4人廚師服帽・迎賓舞", "color": "#e11d48", "avatar": "assets/avatar_chefs.png", "voice": {"edge": "zh-TW-HsiaoChenNeural", "rate": "+8%", "pitch": "+4Hz", "say_fallback": "Tingting", "fx": "none"}}, {"id": "narrator", "name": "旁白", "category": "vo", "icon": "🎙", "color": "#0e7490", "voice": {"edge": "zh-CN-YunyangNeural", "rate": "-2%", "pitch": "-1Hz", "say_fallback": "Tingting", "fx": "none"}}], "scenes": {"cover": {"layout": "cover", "bg": "assets/bg_cover.jpg", "badge": "2027 春節福音短劇", "title": "天國的宴席", "subtitle": "大筵席的比喻（和合本：路 14:15–24・太 22:1–14）"}, "cast": {"layout": "cast", "bg": "assets/bg_cover.jpg", "act_pill": "演 員 陣 容", "title": "登場人物介紹（12–16人）", "time_pill": "含彈性名額"}, "act1": {"layout": "backdrop", "bg": "assets/bg_act1_banquet.jpg", "act_pill": "第 一 幕", "title": "盛大的預備", "time_pill": "王宮宴會廳", "pill_color": "#b02424", "footer_bar": "場景：大屏幕呈現富麗堂皇的王宮宴會廳。國王與總管僕人、小僕人正預備開席。"}, "act1_dance": {"layout": "card", "bg": "assets/bg_act1_banquet.jpg", "badge": "第 一 幕・王 宮 御 廚 迎 賓 舞（30–45 秒）", "cards": [{"style": "gold", "body": "👩‍🍳 🛎 上菜啦！凡事都齊備了，請來赴席！", "ref": "王宮御廚姊妹（2–4人穿廚師服、戴廚師帽）＋ 總管僕人・小僕人"}], "takeaway": "（註：目前所附為暫時示範配樂，正式選曲與動作將由舞蹈導演安排）"}, "scroll_card": {"layout": "card", "bg": "assets/bg_scripture.jpg", "badge": "國王的邀請函・和合本經文", "cards": [{"style": "gold", "body": "「我的筵席已經預備好了，牛和肥畜已經宰了，各樣都齊備，請你們來赴席。」", "ref": "—— 馬太福音 22:4（和合本）"}, {"style": "default", "body": "「請來吧！樣樣都齊備了。」", "ref": "—— 路加福音 14:17（和合本）"}], "takeaway": "總管僕人與小僕人高舉邀請函卷軸，前往城中邀請早已受邀的貴賓。"}, "act2": {"layout": "backdrop", "bg": "assets/bg_act2_street.jpg", "act_pill": "第 二 幕", "title": "一口同音的推辭", "time_pill": "城鎮街道", "pill_color": "#c2410c", "footer_bar": "場景：城鎮街道上。僕人依序遇見買田的、買牛做買賣的、剛娶妻的三組賓客。"}, "act3_hall": {"layout": "backdrop", "bg": "assets/bg_act1_banquet.jpg", "act_pill": "第 三 幕", "title": "恩典臨到大街小巷", "time_pill": "回到宴會廳", "pill_color": "#991b1b", "footer_bar": "場景：回到宴會廳。僕人垂頭喪氣地向國王回報，國王下令往大街小巷請客。"}, "act3_feast": {"layout": "backdrop", "bg": "assets/bg_act3_feast.jpg", "act_pill": "第 三 幕", "title": "恩典敞開・坐滿我的屋子", "time_pill": "大街小巷 → 宴會廳", "pill_color": "#2a7d56", "footer_bar": "動作：僕人領街頭百姓甲乙丙與大路客人（2–5人）披上喜筵披肩，歡喜入席！"}, "act4_closing": {"layout": "card", "bg": "assets/bg_scripture.jpg", "badge": "第 四 幕・結 語 與 經 文（和 合 本）", "cards": [{"style": "gold", "body": "「快出去，到城裡大街小巷，領那貧窮的、殘廢的、瞎眼的、瘸腿的來。」……「你出去到路上和籬笆那裡，勉強人進來，坐滿我的屋子。」", "ref": "—— 路加福音 14:21, 23（和合本）"}, {"style": "default", "body": "「所以你們要往岔路口上去，凡遇見的，都召來赴席。」……「筵席上就坐滿了客。」", "ref": "—— 馬太福音 22:9–10（和合本）"}], "takeaway": "「在神國裡吃飯的有福了！」（路 14:15）只要你願意回應，天國的宴席永遠為你留著位置！"}, "act5_dance": {"layout": "card", "bg": "assets/bg_cover.jpg", "badge": "壓 軸 敬 拜 歌 舞・約 書 亞 樂 團", "cards": [{"style": "gold", "body": "🎵《父的筵席 / Feast of the Father》\n「父已預備筵席，等著他兒女；父為我們預備筵席，等著他兒女回到懷裡」", "ref": "約書亞樂團 ft. 陳州邦、璽恩 SiEnVanessa（Acoustic Live）"}, {"style": "default", "body": "「我們是神的兒女，不活在恐懼裡；真理已戰勝謊言，我們已得著自由\n我的被造有祢的心意，祢對我的愛永無止盡」", "ref": "詞曲：江庭宜、曹之懿、曾晨恩、蔣孟平"}], "takeaway": "全體 12–16 人感恩與全心敬拜舞蹈（動作由舞蹈同工設計），邀請全場會眾一同回應天父的邀請！"}, "finale": {"layout": "finale", "bg": "assets/bg_cover.jpg", "badge": "劇 終 謝 幕", "title": "天國的宴席，永遠為你留著位置！", "box_lines": ["「在神國裡吃飯的有福了！」—— 路加福音 14:15", "2027 新春蒙恩・主恩滿溢・平安喜樂！"]}}, "timeline": [{"id": "S01", "act": "cover", "act_label": "開場片頭", "kind": "slide", "scene": "cover", "role": "sfx", "dir": "開演前停留", "text": "開場片頭：《天國的宴席》"}, {"id": "S02", "act": "cast", "act_label": "登場人物介紹", "kind": "slide", "scene": "cast", "role": "sfx", "dir": "主持人介紹 10–15 位演員陣容（含彈性空餘名額）", "text": "登場人物介紹"}, {"id": "S03", "act": "act1", "act_label": "第一幕：盛大的預備", "kind": "slide", "scene": "act1", "role": "sfx", "dir": "場景：大屏幕呈現王宮宴會廳（舞台保持空曠不擺桌子）。國王站在台前滿臉期待，僕人們熱鬧籌備。", "text": "第一幕：盛大的預備"}, {"id": "V01", "act": "act1", "act_label": "第一幕：盛大的預備", "kind": "vo", "scene": "act1", "role": "narrator", "dir": "溫暖敘事・開場引導（和合本路14:15–16、太22:2）", "text": "主耶穌曾經講過一個關於「天國宴席」的比喻。同席的有一人對耶穌說：「在神國裡吃飯的有福了！」耶穌就說：「天國好比一個王，為他兒子擺設娶親的筵席，請了許多客，預備了上好的牛羊和美酒，要邀請大家一同享受喜樂。」", "tts_text": "主耶穌曾經講過一個關於天國宴席的比喻。同席的有一人對耶穌說：在神國裡吃飯的有福了！耶穌就說：天國好比一個王，為他兒子擺設娶親的筵席，請了許多客，預備了上好的牛羊和美酒，要邀請大家一同享受喜樂。", "audio": "audio/lines/V01.mp3", "audio_sets": {"ai": "audio/lines/V01.mp3"}}, {"id": "L01", "act": "act1", "act_label": "第一幕：盛大的預備", "kind": "line", "scene": "act1", "role": "king", "dir": "環視大屏幕中的豐盛宴會廳，張開雙臂滿臉喜悅", "text": "太好了！你們看，我的筵席已經預備好了，牛和肥畜已經宰了，各樣都齊備！", "tts_text": "太好了！你們看，我的筵席已經預備好了，牛和肥畜已經宰了，各樣都齊備！", "audio": "audio/lines/L01.mp3", "audio_sets": {"ai": "audio/lines/L01.mp3"}}, {"id": "L02", "act": "act1", "act_label": "第一幕：盛大的預備", "kind": "line", "scene": "act1", "role": "helper", "dir": "忍不住吞口水，興奮地指著大屏幕上的豐盛宴席與佳餚托盤", "text": "哇，國王！這場大筵席也太豐盛了吧！比過年吃團圓飯還要豪華十倍呢！", "tts_text": "哇，國王！這場大筵席也太豐盛了吧！比過年吃團圓飯還要豪華十倍呢！", "audio": "audio/lines/L02.mp3", "audio_sets": {"ai": "audio/lines/L02.mp3"}}, {"id": "S03b", "act": "act1", "act_label": "第一幕：盛大的預備", "kind": "slide", "scene": "act1_dance", "role": "sfx", "dir": "【第一段舞蹈】2–4 位姊妹穿廚師服、戴廚師帽端著豐盛佳餚托盤上場，與總管僕人、小僕人共跳 38 秒 Inviting 迎賓舞！", "text": "第一幕插曲：王宮御廚「請來赴席」迎賓上菜舞（38 秒）"}, {"id": "D01", "act": "act1", "act_label": "第一幕：盛大的預備", "kind": "bgm", "scene": "act1_dance", "role": "sfx", "dir": "【暫時配樂】38 秒暫時示範舞曲（後續將由舞蹈導演正式選曲與安排編舞）", "text": "王宮御廚迎賓舞・暫時示範配樂（38 秒，待舞蹈導演安排）", "audio": "audio/01b_act1_chef_invite_dance.mp3"}, {"id": "L02b", "act": "act1", "act_label": "第一幕：盛大的預備", "kind": "line", "scene": "act1_dance", "role": "chefs", "dir": "迎賓舞結束定格燦笑，高舉托盤齊聲宣告", "text": "國王，山珍海味都備齊了！樣樣都齊備了，請大家來赴席吧！", "tts_text": "國王，山珍海味都備齊了！樣樣都齊備了，請大家來赴席吧！", "audio": "audio/lines/L02b.mp3", "audio_sets": {"ai": "audio/lines/L02b.mp3"}}, {"id": "L03", "act": "act1", "act_label": "第一幕：盛大的預備", "kind": "line", "scene": "act1", "role": "king", "dir": "慈愛大笑，遞過金色邀請函卷軸", "text": "哈哈，這可是我為兒子擺設的大喜筵，當然要把最好的拿出來！總管啊，到了坐席的時候了，快帶上小僕人去通知那些早就受邀的貴賓，對他們說：「請來吧！樣樣都齊備了！」", "tts_text": "哈哈，這可是我為兒子擺設的大喜筵，當然要把最好的拿出來！總管啊，到了坐席的時候了，快帶上小僕人去通知那些早就受邀的貴賓，對他們說：請來吧！樣樣都齊備了！", "audio": "audio/lines/L03.mp3", "audio_sets": {"ai": "audio/lines/L03.mp3"}}, {"id": "L04", "act": "act1", "act_label": "第一幕：盛大的預備", "kind": "line", "scene": "act1", "role": "servant", "dir": "雙手接過卷軸，鄭重鞠躬", "text": "遵命，國王！貴賓們早就收到請帖了，聽見開席一定高興得立刻趕來！", "tts_text": "遵命，國王！貴賓們早就收到請帖了，聽見開席一定高興得立刻趕來！", "audio": "audio/lines/L04.mp3", "audio_sets": {"ai": "audio/lines/L04.mp3"}}, {"id": "L05", "act": "act1", "act_label": "第一幕：盛大的預備", "kind": "line", "scene": "act1", "role": "helper", "dir": "拍拍胸脯，精神抖擻", "text": "交給我們吧！我們這就去請貴賓們入席！", "tts_text": "交給我們吧！我們這就去請貴賓們入席！", "audio": "audio/lines/L05.mp3", "audio_sets": {"ai": "audio/lines/L05.mp3"}}, {"id": "S04", "act": "act1", "act_label": "第一幕：盛大的預備", "kind": "slide", "scene": "scroll_card", "role": "sfx", "dir": "過場畫面：國王的邀請函卷軸（太22:4・路14:17）", "text": "國王的邀請函：「請來吧！樣樣都齊備了。」"}, {"id": "S05", "act": "act2", "act_label": "第二幕：一口同音的推辭", "kind": "slide", "scene": "act2", "role": "sfx", "dir": "場景：城鎮街道上。總管僕人與小僕人依序遇見三組貴賓。", "text": "第二幕：一口同音的推辭"}, {"id": "L06", "act": "act2", "act_label": "第二幕：一口同音的推辭", "kind": "line", "scene": "act2", "role": "servant", "dir": "熱情地走到賓客甲面前，展開卷軸", "text": "這位老爺，大好消息！國王的娶親大筵席已經預備好了，牛和肥畜都宰了，請您現在就跟我去赴席吧！", "tts_text": "這位老爺，大好消息！國王的娶親大筵席已經預備好了，牛和肥畜都宰了，請您現在就跟我去赴席吧！", "audio": "audio/lines/L06.mp3", "audio_sets": {"ai": "audio/lines/L06.mp3"}}, {"id": "L07", "act": "act2", "act_label": "第二幕：一口同音的推辭", "kind": "line", "scene": "act2", "role": "guest_a", "dir": "拿著地契紙張猛看，揮揮手", "text": "哎呀，真不巧！你看，我剛剛買了一塊黃金地段的好田地，聽說旁邊還要修大馬路，現在非得親自去看看不可！", "tts_text": "哎呀，真不巧！你看，我剛剛買了一塊黃金地段的好田地，聽說旁邊還要修大馬路，現在非得親自去看看不可！", "audio": "audio/lines/L07.mp3", "audio_sets": {"ai": "audio/lines/L07.mp3"}}, {"id": "L08", "act": "act2", "act_label": "第二幕：一口同音的推辭", "kind": "line", "scene": "act2", "role": "helper", "dir": "急忙勸說", "text": "老爺，田地又不會長腳跑掉，明天再看嘛！國王的大筵席錯過可就太可惜了！", "tts_text": "老爺，田地又不會長腳跑掉，明天再看嘛！國王的大筵席錯過可就太可惜了！", "audio": "audio/lines/L08.mp3", "audio_sets": {"ai": "audio/lines/L08.mp3"}}, {"id": "L09", "act": "act2", "act_label": "第二幕：一口同音的推辭", "kind": "line", "scene": "act2", "role": "guest_a", "dir": "抱緊地契，快步轉身走開", "text": "不行不行，晚一步我心裡不踏實！請你代我向國王說聲抱歉——請你准我辭了！", "tts_text": "不行不行，晚一步我心裡不踏實！請你代我向國王說聲抱歉，請你准我辭了！", "audio": "audio/lines/L09.mp3", "audio_sets": {"ai": "audio/lines/L09.mp3"}}, {"id": "L09b", "act": "act2", "act_label": "第二幕：一口同音的推辭", "kind": "line", "scene": "act2", "role": "chefs", "dir": "在台側探頭旁觀，舉起托盤／鍋鏟一臉錯愕齊聲感嘆（留白讓觀眾體會拒絕的非理性）", "text": "啊？！不會吧？！", "tts_text": "啊？！不會吧？！", "audio": "audio/lines/L09b.mp3", "audio_sets": {"ai": "audio/lines/L09b.mp3"}}, {"id": "L10", "act": "act2", "act_label": "第二幕：一口同音的推辭", "kind": "line", "scene": "act2", "role": "servant", "dir": "無奈搖頭，轉向焦急的賓客乙", "text": "這位老闆，好消息！國王擺設了極其豐盛的大筵席，樣樣都齊備了，請您快來赴席吧！", "tts_text": "這位老闆，好消息！國王擺設了極其豐盛的大筵席，樣樣都齊備了，請您快來赴席吧！", "audio": "audio/lines/L10.mp3", "audio_sets": {"ai": "audio/lines/L10.mp3"}}, {"id": "L11", "act": "act2", "act_label": "第二幕：一口同音的推辭", "kind": "line", "scene": "act2", "role": "guest_b", "dir": "抱著牛玩具／算盤，一臉焦急", "text": "哎喲，不行不行！我剛買了五對壯牛，花了我一大筆本錢，正要去試一試牠們好不好用、能不能幫我拉貨賺大錢呢！", "tts_text": "哎喲，不行不行！我剛買了五對壯牛，花了我一大筆本錢，正要去試一試牠們好不好用、能不能幫我拉貨賺大錢呢！", "audio": "audio/lines/L11.mp3", "audio_sets": {"ai": "audio/lines/L11.mp3"}}, {"id": "L12", "act": "act2", "act_label": "第二幕：一口同音的推辭", "kind": "line", "scene": "act2", "role": "helper", "dir": "熱情勸說", "text": "老闆，今天大喜的日子，就歇一歇嘛！國王免費請客喔！", "tts_text": "老闆，今天大喜的日子，就歇一歇嘛！國王免費請客喔！", "audio": "audio/lines/L12.mp3", "audio_sets": {"ai": "audio/lines/L12.mp3"}}, {"id": "L13", "act": "act2", "act_label": "第二幕：一口同音的推辭", "kind": "line", "scene": "act2", "role": "guest_b", "dir": "揮手打斷，邊看錶急忙跑走", "text": "免費也得有空啊！做買賣要緊，耽誤一筆生意損失可大了！請你准我辭了，我沒空去！", "tts_text": "免費也得有空啊！做買賣要緊，耽誤一筆生意損失可大了！請你准我辭了，我沒空去！", "audio": "audio/lines/L13.mp3", "audio_sets": {"ai": "audio/lines/L13.mp3"}}, {"id": "L13b", "act": "act2", "act_label": "第二幕：一口同音的推辭", "kind": "line", "scene": "act2", "role": "chefs", "dir": "同步抱頭搖頭，不可置信地齊聲短嘆！", "text": "哎呀！怎麼這樣啊？！", "tts_text": "哎呀！怎麼這樣啊？！", "audio": "audio/lines/L13b.mp3", "audio_sets": {"ai": "audio/lines/L13b.mp3"}}, {"id": "L14", "act": "act2", "act_label": "第二幕：一口同音的推辭", "kind": "line", "scene": "act2", "role": "servant", "dir": "嘆氣，走到賓客丙和新娘面前", "text": "這位先生，國王誠心邀請您參加娶親的喜筵，各樣都齊備了，這可是千載難逢的福氣，千萬別錯過啊！", "tts_text": "這位先生，國王誠心邀請您參加娶親的喜筵，各樣都齊備了，這可是千載難逢的福氣，千萬別錯過啊！", "audio": "audio/lines/L14.mp3", "audio_sets": {"ai": "audio/lines/L14.mp3"}}, {"id": "L15", "act": "act2", "act_label": "第二幕：一口同音的推辭", "kind": "line", "scene": "act2", "role": "guest_c", "dir": "甜蜜地看著手上的花，又看看身旁的新娘", "text": "真不好意思！我才剛娶了妻子，正要陪太太去度蜜月呢，怎麼能去參加宴會？所以我不能去！", "tts_text": "真不好意思！我才剛娶了妻子，正要陪太太去度蜜月呢，怎麼能去參加宴會？所以我不能去！", "audio": "audio/lines/L15.mp3", "audio_sets": {"ai": "audio/lines/L15.mp3"}}, {"id": "L16", "act": "act2", "act_label": "第二幕：一口同音的推辭", "kind": "line", "scene": "act2", "role": "bride", "dir": "挽著新郎手臂，笑盈盈揮手離開", "text": "就是嘛！我們蜜月機票都訂好了，還要去拍美美的照片呢！代我們跟國王說聲恭喜，拜拜啦！", "tts_text": "就是嘛！我們蜜月機票都訂好了，還要去拍美美的照片呢！代我們跟國王說聲恭喜，拜拜啦！", "audio": "audio/lines/L16.mp3", "audio_sets": {"ai": "audio/lines/L16.mp3"}}, {"id": "L16b", "act": "act2", "act_label": "第二幕：一口同音的推辭", "kind": "line", "scene": "act2", "role": "chefs", "dir": "集體扶額攤手、惋惜齊聲短嘆！", "text": "天哪！太可惜啦！", "tts_text": "天哪！太可惜啦！", "audio": "audio/lines/L16b.mp3", "audio_sets": {"ai": "audio/lines/L16b.mp3"}}, {"id": "L17", "act": "act2", "act_label": "第二幕：一口同音的推辭", "kind": "line", "scene": "act2", "role": "helper", "dir": "愣在原地，一臉委屈", "text": "總管，怎麼會這樣？有的去看田，有的做買賣，有的剛娶妻……怎麼眾人一口同音地推辭，一個也不肯來啊？", "tts_text": "總管，怎麼會這樣？有的去看田，有的做買賣，有的剛娶妻，怎麼眾人一口同音地推辭，一個也不肯來啊？", "audio": "audio/lines/L17.mp3", "audio_sets": {"ai": "audio/lines/L17.mp3"}}, {"id": "L18", "act": "act2", "act_label": "第二幕：一口同音的推辭", "kind": "line", "scene": "act2", "role": "servant", "dir": "垂頭喪氣，捲起邀請函", "text": "唉，我們快回去向國王如實回報吧……", "tts_text": "唉，我們快回去向國王如實回報吧。", "audio": "audio/lines/L18.mp3", "audio_sets": {"ai": "audio/lines/L18.mp3"}}, {"id": "S06", "act": "act3", "act_label": "第三幕：恩典臨到大街小巷", "kind": "slide", "scene": "act3_hall", "role": "sfx", "dir": "場景：回到宴會廳。總管僕人與小僕人垂頭喪氣回報。", "text": "第三幕：恩典臨到大街小巷"}, {"id": "L19", "act": "act3", "act_label": "第三幕：恩典臨到大街小巷", "kind": "line", "scene": "act3_hall", "role": "servant", "dir": "跪下或深深鞠躬，滿臉愧疚", "text": "主啊，對不起……原本受邀的貴賓，一個個都找藉口推辭了。一個到自己田裡去，一個做買賣去，還有一個說剛娶了妻，沒有一個人願意來。", "tts_text": "主啊，對不起。原本受邀的貴賓，一個個都找藉口推辭了。一個到自己田裡去，一個做買賣去，還有一個說剛娶了妻，沒有一個人願意來。", "audio": "audio/lines/L19.mp3", "audio_sets": {"ai": "audio/lines/L19.mp3"}}, {"id": "L20", "act": "act3", "act_label": "第三幕：恩典臨到大街小巷", "kind": "line", "scene": "act3_hall", "role": "king", "dir": "既心痛又威嚴地宣告", "text": "喜筵已經齊備，只是先前所召的人看輕我的恩典，他們不配！總管、小僕人，聽我的吩咐！", "tts_text": "喜筵已經齊備，只是先前所召的人看輕我的恩典，他們不配！總管、小僕人，聽我的吩咐！", "audio": "audio/lines/L20.mp3", "audio_sets": {"ai": "audio/lines/L20.mp3"}}, {"id": "L21", "act": "act3", "act_label": "第三幕：恩典臨到大街小巷", "kind": "line", "scene": "act3_hall", "role": "servant", "dir": "立刻抬頭挺胸", "text": "是，主啊！請吩咐！", "tts_text": "是，主啊！請吩咐！", "audio": "audio/lines/L21.mp3", "audio_sets": {"ai": "audio/lines/L21.mp3"}}, {"id": "L22", "act": "act3", "act_label": "第三幕：恩典臨到大街小巷", "kind": "line", "scene": "act3_hall", "role": "king", "dir": "張開雙臂，充滿慈愛與決心（路14:21、太22:9）", "text": "你們快出去，到城裡大街小巷，領那貧窮的、殘廢的、瞎眼的、瘸腿的來！往岔路口上去，凡遇見的，無論是誰，通通都召來赴席！我要讓我的屋子坐滿人！", "tts_text": "你們快出去，到城裡大街小巷，領那貧窮的、殘廢的、瞎眼的、瘸腿的來！往岔路口上去，凡遇見的，無論是誰，通通都召來赴席！我要讓我的屋子坐滿人！", "audio": "audio/lines/L22.mp3", "audio_sets": {"ai": "audio/lines/L22.mp3"}}, {"id": "L23", "act": "act3", "act_label": "第三幕：恩典臨到大街小巷", "kind": "line", "scene": "act3_hall", "role": "helper", "dir": "眼睛一亮，精神大振", "text": "太好了！國王，我這就帶上您預備的喜筵披肩，去大街小巷把大家全都請進來！", "tts_text": "太好了！國王，我這就帶上您預備的喜筵披肩，去大街小巷把大家全都請進來！", "audio": "audio/lines/L23.mp3", "audio_sets": {"ai": "audio/lines/L23.mp3"}}, {"id": "S07", "act": "act3", "act_label": "第三幕：恩典臨到大街小巷", "kind": "slide", "scene": "act3_feast", "role": "sfx", "dir": "動作：僕人到街頭與台下熱情招呼街頭百姓甲乙丙與大路客人！", "text": "恩典敞開・坐滿我的屋子"}, {"id": "L24", "act": "act3", "act_label": "第三幕：恩典臨到大街小巷", "kind": "line", "scene": "act3_feast", "role": "servant", "dir": "熱情招呼街頭百姓甲、乙、丙", "text": "各位朋友！國王為兒子擺設了盛大的喜筵，免費邀請你們進去赴席，還為每位客人都預備了嶄新的禮服披肩，快跟我來吧！", "tts_text": "各位朋友！國王為兒子擺設了盛大的喜筵，免費邀請你們進去赴席，還為每位客人都預備了嶄新的禮服披肩，快跟我來吧！", "audio": "audio/lines/L24.mp3", "audio_sets": {"ai": "audio/lines/L24.mp3"}}, {"id": "L25", "act": "act3", "act_label": "第三幕：恩典臨到大街小巷", "kind": "line", "scene": "act3_feast", "role": "poor", "dir": "驚訝又自卑地指著自己", "text": "我……我嗎？我身無分文，連一件像樣的衣服都沒有，我真的可以進王宮嗎？", "tts_text": "我、我嗎？我身無分文，連一件像樣的衣服都沒有，我真的可以進王宮嗎？", "audio": "audio/lines/L25.mp3", "audio_sets": {"ai": "audio/lines/L25.mp3"}}, {"id": "L26", "act": "act3", "act_label": "第三幕：恩典臨到大街小巷", "kind": "line", "scene": "act3_feast", "role": "lame", "dir": "拄著拐杖，遲疑搖頭", "text": "我腿腳不方便，走得又慢，平日裡大家都躲著我……國王怎麼會想請我們這樣的人呢？", "tts_text": "我腿腳不方便，走得又慢，平日裡大家都躲著我，國王怎麼會想請我們這樣的人呢？", "audio": "audio/lines/L26.mp3", "audio_sets": {"ai": "audio/lines/L26.mp3"}}, {"id": "L27", "act": "act3", "act_label": "第三幕：恩典臨到大街小巷", "kind": "line", "scene": "act3_feast", "role": "blind", "dir": "摸索著抬起頭，聲音微顫而感動", "text": "我眼睛看不見，一個人孤單了好久，好久沒有人記得我的名字了……這是真的嗎？", "tts_text": "我眼睛看不見，一個人孤單了好久，好久沒有人記得我的名字了，這是真的嗎？", "audio": "audio/lines/L27.mp3", "audio_sets": {"ai": "audio/lines/L27.mp3"}}, {"id": "L28", "act": "act3", "act_label": "第三幕：恩典臨到大街小巷", "kind": "line", "scene": "act3_feast", "role": "helper", "dir": "上前扶住百姓丙，為三人披上喜筵圍巾／披肩", "text": "當然是真的！國王說了，不看出身、不收分文，只要願意來，這席上就有你們的位置！走，我們扶您上去！", "tts_text": "當然是真的！國王說了，不看出身、不收分文，只要願意來，這席上就有你們的位置！走，我們扶您上去！", "audio": "audio/lines/L28.mp3", "audio_sets": {"ai": "audio/lines/L28.mp3"}}, {"id": "L28b", "act": "act3", "act_label": "第三幕：恩典臨到大街小巷", "kind": "line", "scene": "act3_feast", "role": "all", "dir": "國王、僕人們、王宮御廚姊妹與街頭百姓全體拍手夾道歡迎、齊聲短呼慶祝白白得來的恩典！", "text": "太棒了！歡迎回家！", "tts_text": "太棒了！歡迎回家！", "audio": "audio/lines/L28b.mp3", "audio_sets": {"ai": "audio/lines/L28b.mp3"}}, {"id": "L29", "act": "act3", "act_label": "第三幕：恩典臨到大街小巷", "kind": "line", "scene": "act3_feast", "role": "servant", "dir": "攙扶大家上台站定並與國王擁抱後，欣喜向國王回報（路14:22）", "text": "主啊，你所吩咐的已經辦了，大家都高高興興地來了——而且，你看，還有空座呢！", "tts_text": "主啊，你所吩咐的已經辦了，大家都高高興興地來了，而且，你看，還有空座呢！", "audio": "audio/lines/L29.mp3", "audio_sets": {"ai": "audio/lines/L29.mp3"}}, {"id": "L30", "act": "act3", "act_label": "第三幕：恩典臨到大街小巷", "kind": "line", "scene": "act3_feast", "role": "king", "dir": "笑容滿面，揮手指向台下與每一張餐桌（呼應路14:23）", "text": "太好了！我的屋子還很大，恩典也多得滿溢出來！你們快走下台去，把台下和桌邊的弟兄姊妹、新朋友們都熱情請上台來，坐滿我的屋子！", "tts_text": "太好了！我的屋子還很大，恩典也多得滿溢出來！你們快走下台去，把台下和桌邊的弟兄姊妹、新朋友們都熱情請上台來，坐滿我的屋子！", "audio": "audio/lines/L30.mp3", "audio_sets": {"ai": "audio/lines/L30.mp3"}}, {"id": "L31", "act": "act3", "act_label": "第三幕：恩典臨到大街小巷", "kind": "line", "scene": "act3_feast", "role": "helper", "dir": "與總管僕人走下舞台穿梭到觀眾餐桌旁，熱情邀請台下弟兄姊妹與慕道友上台！", "text": "台下的弟兄姊妹！桌邊的每一位新朋友！別害羞、別客氣！這場春節天國大筵席還有空位，快跟我們一起上台赴席吧！", "tts_text": "台下的弟兄姊妹！桌邊的每一位新朋友！別害羞、別客氣！這場春節天國大筵席還有空位，快跟我們一起上台赴席吧！", "audio": "audio/lines/L31.mp3", "audio_sets": {"ai": "audio/lines/L31.mp3"}}, {"id": "L32", "act": "act3", "act_label": "第三幕：恩典臨到大街小巷", "kind": "line", "scene": "act3_feast", "role": "guests_more", "dir": "台下被邀請的慕道友、新朋友與帶動同工（2–5人）歡喜走上台，披上喜筵披肩列隊同歡", "text": "真的免費嗎？連我們也能上台參加國王的筵席？太好了，我們來了！", "tts_text": "真的免費嗎？連我們也能上台參加國王的筵席？太好了，我們來了！", "audio": "audio/lines/L32.mp3", "audio_sets": {"ai": "audio/lines/L32.mp3"}}, {"id": "L32b", "act": "act3", "act_label": "第三幕：恩典臨到大街小巷", "kind": "line", "scene": "act3_feast", "role": "all", "dir": "國王、僕人們、王宮御廚姊妹、街頭百姓與剛上台的慕道友／弟兄姊妹全體拍手擊掌、齊聲歡呼！", "text": "太好了！歡迎歡迎！恭喜入席！", "tts_text": "太好了！歡迎歡迎！恭喜入席！", "audio": "audio/lines/L32b.mp3", "audio_sets": {"ai": "audio/lines/L32b.mp3"}}, {"id": "L33", "act": "act3", "act_label": "第三幕：恩典臨到大街小巷", "kind": "line", "scene": "act3_feast", "role": "king", "dir": "張開雙臂，笑容滿面", "text": "歡迎你們每一位！無論你是誰、從哪裡來，這豐盛的筵席都是為你們預備的，請盡情享用吧！", "tts_text": "歡迎你們每一位！無論你是誰、從哪裡來，這豐盛的筵席都是為你們預備的，請盡情享用吧！", "audio": "audio/lines/L33.mp3", "audio_sets": {"ai": "audio/lines/L33.mp3"}}, {"id": "L34", "act": "act3", "act_label": "第三幕：恩典臨到大街小巷", "kind": "line", "scene": "act3_feast", "role": "all", "dir": "街頭百姓與大路客人全體舉杯齊聲歡呼", "text": "謝謝國王！在神國裡吃飯的有福了！這真是太美好了！", "tts_text": "謝謝國王！在神國裡吃飯的有福了！這真是太美好了！", "audio": "audio/lines/L34.mp3", "audio_sets": {"ai": "audio/lines/L34.mp3"}}, {"id": "S08", "act": "act4", "act_label": "第四幕：結語與福音邀請", "kind": "slide", "scene": "act4_closing", "role": "sfx", "dir": "全體演員在台上列隊微笑定格，旁白走到台前", "text": "第四幕：結語與經文"}, {"id": "V02", "act": "act4", "act_label": "第四幕：結語與福音邀請", "kind": "vo", "scene": "act4_closing", "role": "narrator", "dir": "誠摯溫暖・面向全場會眾", "text": "親愛的朋友，剛才這段《路加福音》14 章與《馬太福音》22 章的比喻裡，那位慈愛又慷慨的國王，就是創造天地、深愛我們的上帝；而這場豐盛的娶親筵席，就是主耶穌用生命為我們預備的天國救恩與永恆福樂。上帝早已為我們預備了最美好的恩典和義袍，並且向每一個人發出免費的邀請。新的一年，不要讓忙碌、田產、生意或生活瑣事，成為我們拒絕上帝的藉口——只要你願意敞開心回應，天國的宴席，永遠為你留著位置！", "tts_text": "親愛的朋友，剛才這段路加福音十四章與馬太福音二十二章的比喻裡，那位慈愛又慷慨的國王，就是創造天地、深愛我們的上帝；而這場豐盛的娶親筵席，就是主耶穌用生命為我們預備的天國救恩與永恆福樂。上帝早已為我們預備了最美好的恩典和義袍，並且向每一個人發出免費的邀請。新的一年，不要讓忙碌、田產、生意或生活瑣事，成為我們拒絕上帝的藉口。只要你願意敞開心回應，天國的宴席，永遠為你留著位置！", "audio": "audio/lines/V02.mp3", "audio_sets": {"ai": "audio/lines/V02.mp3"}}, {"id": "S09", "act": "act5_dance", "act_label": "第五幕：壓軸敬拜歌舞《父的筵席》", "kind": "slide", "scene": "act5_dance", "role": "sfx", "dir": "全體 10–15 位演員列隊，準備進入壓軸敬拜歌舞《父的筵席》！", "text": "第五幕：壓軸敬拜歌舞《父的筵席 / Feast of the Father》"}, {"id": "L35", "act": "act5_dance", "act_label": "第五幕：壓軸敬拜歌舞《父的筵席》", "kind": "line", "scene": "act5_dance", "role": "servant", "dir": "舉起雙手帶動全場拍手，準備啟動《父的筵席》敬拜音樂！", "text": "各位弟兄姊妹、新朋友們，伸出你的雙手，一起來赴天國的喜樂宴席吧！", "tts_text": "各位弟兄姊妹、新朋友們，伸出你的雙手，一起來赴天國的喜樂宴席吧！", "audio": "audio/lines/L35.mp3", "audio_sets": {"ai": "audio/lines/L35.mp3"}}, {"id": "B01", "act": "act5_dance", "act_label": "第五幕：壓軸敬拜歌舞《父的筵席》", "kind": "bgm", "scene": "act5_dance", "role": "sfx", "dir": "全屏播放約書亞樂團《父的筵席》(Acoustic Live) 官方歌詞 MV！讓台下觀眾與線上網友都能清楚看見歌詞一同頌讚（若需精簡版，唱完第一輪副歌後按下一頁切入謝幕）", "text": "全屏播放官方歌詞 MV：《父的筵席 / Feast of the Father》（約書亞樂團，5:01）", "audio": "audio/03_finale_feast_of_the_father.mp3", "video": "video/【父的筵席 _ Feast of the Father】(Acoustic Live) 官方歌詞MV - 約書亞樂團 ft. 陳州邦、璽恩 SiEnVanessa.mp4"}, {"id": "S10", "act": "finale", "act_label": "劇終謝幕", "kind": "slide", "scene": "finale", "role": "sfx", "dir": "歌舞定格，全體 10–15 位演員鞠躬拜年謝幕！", "text": "劇終謝幕・2027 新春蒙恩"}, {"id": "L36", "act": "finale", "act_label": "劇終謝幕", "kind": "line", "scene": "finale", "role": "all", "dir": "全體 10–15 位演員作揖燦笑，齊聲向會眾拜年！", "text": "祝大家 2027 新春快樂、主恩滿溢！", "tts_text": "祝大家二零二七新春快樂、主恩滿溢！", "audio": "audio/lines/L36.mp3", "audio_sets": {"ai": "audio/lines/L36.mp3"}}], "cartoon_preview": {"video": "video/天國的宴席_動畫排練預覽.mp4", "timestamps": {"S01": {"start": 0.0, "end": 3.6, "dur": 3.6}, "V01": {"start": 3.6, "end": 22.373, "dur": 18.773}, "L01": {"start": 22.373, "end": 29.546, "dur": 7.173}, "L02": {"start": 29.546, "end": 36.567, "dur": 7.022}, "D01": {"start": 36.567, "end": 47.567, "dur": 11.0}, "L02b": {"start": 47.567, "end": 53.6, "dur": 6.033}, "L03": {"start": 53.6, "end": 69.219, "dur": 15.619}, "L04": {"start": 69.219, "end": 75.153, "dur": 5.934}, "L05": {"start": 75.153, "end": 78.238, "dur": 3.085}, "L06": {"start": 78.238, "end": 86.397, "dur": 8.159}, "L07": {"start": 86.397, "end": 95.433, "dur": 9.036}, "L08": {"start": 95.433, "end": 101.954, "dur": 6.521}, "L09": {"start": 101.954, "end": 107.565, "dur": 5.611}, "L09b": {"start": 107.565, "end": 109.198, "dur": 1.633}, "L10": {"start": 109.198, "end": 115.942, "dur": 6.744}, "L11": {"start": 115.942, "end": 124.575, "dur": 8.633}, "L12": {"start": 124.575, "end": 129.218, "dur": 4.643}, "L13": {"start": 129.218, "end": 136.52, "dur": 7.302}, "L13b": {"start": 136.52, "end": 138.641, "dur": 2.12}, "L14": {"start": 138.641, "end": 146.614, "dur": 7.974}, "L15": {"start": 146.614, "end": 155.046, "dur": 8.432}, "L16": {"start": 155.046, "end": 164.116, "dur": 9.069}, "L16b": {"start": 164.116, "end": 166.483, "dur": 2.367}, "L17": {"start": 166.483, "end": 175.199, "dur": 8.715}, "L18": {"start": 175.199, "end": 178.059, "dur": 2.86}, "L19": {"start": 178.059, "end": 189.269, "dur": 11.21}, "L20": {"start": 189.269, "end": 198.23, "dur": 8.961}, "L21": {"start": 198.23, "end": 200.838, "dur": 2.609}, "L22": {"start": 200.838, "end": 216.854, "dur": 16.016}, "L23": {"start": 216.854, "end": 223.233, "dur": 6.379}, "L24": {"start": 223.233, "end": 232.297, "dur": 9.064}, "L25": {"start": 232.297, "end": 239.522, "dur": 7.225}, "L26": {"start": 239.522, "end": 246.148, "dur": 6.626}, "L27": {"start": 246.148, "end": 253.169, "dur": 7.021}, "L28": {"start": 253.169, "end": 261.466, "dur": 8.298}, "L28b": {"start": 261.466, "end": 264.626, "dur": 3.16}, "L29": {"start": 264.626, "end": 271.589, "dur": 6.963}, "L30": {"start": 271.589, "end": 284.432, "dur": 12.843}, "L31": {"start": 284.432, "end": 294.222, "dur": 9.79}, "L32": {"start": 294.222, "end": 301.146, "dur": 6.924}, "L32b": {"start": 301.146, "end": 305.755, "dur": 4.609}, "L33": {"start": 305.755, "end": 314.239, "dur": 8.484}, "L34": {"start": 314.239, "end": 320.436, "dur": 6.196}, "V02": {"start": 320.436, "end": 357.142, "dur": 36.706}, "L35": {"start": 357.142, "end": 362.504, "dur": 5.362}, "B01": {"start": 362.504, "end": 378.504, "dur": 16.0}, "L36": {"start": 378.504, "end": 382.557, "dur": 4.053}}}, "downloads": [{"icon": "🎥", "title": "動畫排練預覽視頻 MP4", "sub": "連續走位＋5支話筒流轉標示", "href": "video/天國的宴席_動畫排練預覽.mp4"}, {"icon": "📱", "title": "手機大字劇本 PDF", "sub": "免縮放輕鬆背詞", "href": "天國的宴席_劇本初稿_手機大字版.pdf"}, {"icon": "📋", "title": "角色報名簽到表 PDF", "sub": "含舞蹈同工招募・可列印", "href": "天國的宴席_角色報名與簽到表.pdf"}, {"icon": "✏️", "title": "角色報名簽到表 Word", "sub": "可上傳 Google Docs 填寫", "href": "天國的宴席_角色報名與簽到表.docx", "download": true}, {"icon": "📝", "title": "完整劇本 Word 原稿", "sub": "方便修訂與批註", "href": "天國的宴席_劇本初稿.docx", "download": true}, {"icon": "🎬", "title": "16:9 舞台投影 PPTX", "sub": "11頁・含全屏官方歌詞MV", "href": "天國的宴席_舞台投影.pptx", "download": true}, {"icon": "🎛", "title": "音控與投影指南 PDF", "sub": "翻頁筆口令＋5支話筒流轉表", "href": "音控與投影操作指南_手機大字版.pdf"}, {"icon": "📦", "title": "全部資源 GitHub 倉庫", "sub": "含全部音頻、視頻與 Markdown", "href": "https://github.com/zigzagyc/2027-cny-tian-guo-de-yan-xi"}]};
+const ASSET_VER = "1206-213516";
 
-const ASSET_VER = "1205-222526";
-const CARTOON_VIDEO_PATH = "video/天國的宴席_動畫排練預覽.mp4";
-const CARTOON_TIMESTAMPS = {
-  "S01": {
-    "start": 0.0,
-    "end": 3.6,
-    "dur": 3.6
-  },
-  "V01": {
-    "start": 3.6,
-    "end": 22.373,
-    "dur": 18.773
-  },
-  "L01": {
-    "start": 22.373,
-    "end": 29.546,
-    "dur": 7.173
-  },
-  "L02": {
-    "start": 29.546,
-    "end": 36.567,
-    "dur": 7.022
-  },
-  "D01": {
-    "start": 36.567,
-    "end": 47.567,
-    "dur": 11.0
-  },
-  "L02b": {
-    "start": 47.567,
-    "end": 53.6,
-    "dur": 6.033
-  },
-  "L03": {
-    "start": 53.6,
-    "end": 69.219,
-    "dur": 15.619
-  },
-  "L04": {
-    "start": 69.219,
-    "end": 75.153,
-    "dur": 5.934
-  },
-  "L05": {
-    "start": 75.153,
-    "end": 78.238,
-    "dur": 3.085
-  },
-  "L06": {
-    "start": 78.238,
-    "end": 86.397,
-    "dur": 8.159
-  },
-  "L07": {
-    "start": 86.397,
-    "end": 95.433,
-    "dur": 9.036
-  },
-  "L08": {
-    "start": 95.433,
-    "end": 101.954,
-    "dur": 6.521
-  },
-  "L09": {
-    "start": 101.954,
-    "end": 107.565,
-    "dur": 5.611
-  },
-  "L09b": {
-    "start": 107.565,
-    "end": 109.198,
-    "dur": 1.633
-  },
-  "L10": {
-    "start": 109.198,
-    "end": 115.942,
-    "dur": 6.744
-  },
-  "L11": {
-    "start": 115.942,
-    "end": 124.575,
-    "dur": 8.633
-  },
-  "L12": {
-    "start": 124.575,
-    "end": 129.218,
-    "dur": 4.643
-  },
-  "L13": {
-    "start": 129.218,
-    "end": 136.52,
-    "dur": 7.302
-  },
-  "L13b": {
-    "start": 136.52,
-    "end": 138.641,
-    "dur": 2.12
-  },
-  "L14": {
-    "start": 138.641,
-    "end": 146.614,
-    "dur": 7.974
-  },
-  "L15": {
-    "start": 146.614,
-    "end": 155.046,
-    "dur": 8.432
-  },
-  "L16": {
-    "start": 155.046,
-    "end": 164.116,
-    "dur": 9.069
-  },
-  "L16b": {
-    "start": 164.116,
-    "end": 166.483,
-    "dur": 2.367
-  },
-  "L17": {
-    "start": 166.483,
-    "end": 175.199,
-    "dur": 8.715
-  },
-  "L18": {
-    "start": 175.199,
-    "end": 178.059,
-    "dur": 2.86
-  },
-  "L19": {
-    "start": 178.059,
-    "end": 189.269,
-    "dur": 11.21
-  },
-  "L20": {
-    "start": 189.269,
-    "end": 198.23,
-    "dur": 8.961
-  },
-  "L21": {
-    "start": 198.23,
-    "end": 200.838,
-    "dur": 2.609
-  },
-  "L22": {
-    "start": 200.838,
-    "end": 216.854,
-    "dur": 16.016
-  },
-  "L23": {
-    "start": 216.854,
-    "end": 223.233,
-    "dur": 6.379
-  },
-  "L24": {
-    "start": 223.233,
-    "end": 232.297,
-    "dur": 9.064
-  },
-  "L25": {
-    "start": 232.297,
-    "end": 239.522,
-    "dur": 7.225
-  },
-  "L26": {
-    "start": 239.522,
-    "end": 246.148,
-    "dur": 6.626
-  },
-  "L27": {
-    "start": 246.148,
-    "end": 253.169,
-    "dur": 7.021
-  },
-  "L28": {
-    "start": 253.169,
-    "end": 261.466,
-    "dur": 8.298
-  },
-  "L28b": {
-    "start": 261.466,
-    "end": 264.626,
-    "dur": 3.16
-  },
-  "L29": {
-    "start": 264.626,
-    "end": 271.589,
-    "dur": 6.963
-  },
-  "L30": {
-    "start": 271.589,
-    "end": 284.432,
-    "dur": 12.843
-  },
-  "L31": {
-    "start": 284.432,
-    "end": 294.222,
-    "dur": 9.79
-  },
-  "L32": {
-    "start": 294.222,
-    "end": 301.146,
-    "dur": 6.924
-  },
-  "L32b": {
-    "start": 301.146,
-    "end": 305.755,
-    "dur": 4.609
-  },
-  "L33": {
-    "start": 305.755,
-    "end": 314.239,
-    "dur": 8.484
-  },
-  "L34": {
-    "start": 314.239,
-    "end": 320.436,
-    "dur": 6.196
-  },
-  "V02": {
-    "start": 320.436,
-    "end": 357.142,
-    "dur": 36.706
-  },
-  "L35": {
-    "start": 357.142,
-    "end": 362.504,
-    "dur": 5.362
-  },
-  "B01": {
-    "start": 362.504,
-    "end": 378.504,
-    "dur": 16.0
-  },
-  "L36": {
-    "start": 378.504,
-    "end": 382.557,
-    "dur": 4.053
-  }
-};
-const PIP_MODES = [
-  { id: "pptx_only",      cls: "pip-pptx-only",      label: "📄 僅投影片" },
-  { id: "video_only",     cls: "pip-video-only",     label: "🎥 僅動畫視頻" },
-  { id: "pptx_pip_video", cls: "pip-pptx-pip-video", label: "🖼️ 投影片+動畫PiP" },
-  { id: "video_pip_pptx", cls: "pip-video-pip-pptx", label: "🎬 動畫+投影片PiP" }
-];
-let pipMode = "pptx_pip_video";
-let consoleHidden = false;
-let cartoonStopAt = null;
 function bustUrl(u) {
-  if (!u || /^(blob:|data:|https?:\/\/)/i.test(u)) return u;
-  return u + (u.includes("?") ? "&" : "?") + "v=" + ASSET_VER;
+  if (!u || typeof u !== "string") return u;
+  if (/^(blob:|data:|https?:)/i.test(u)) return u;
+  const sep = u.includes("?") ? "&" : "?";
+  return `${u}${sep}v=${ASSET_VER}`;
 }
-function forceRefreshPage() {
-  const base = location.origin + location.pathname;
-  location.replace(base + "?r=" + Date.now());
+function forceReloadLatest() {
+  const url = new URL(location.href);
+  url.searchParams.set("refresh", String(Date.now()));
+  location.replace(url.toString());
 }
-function ensureCartoonLoaded() {
-  const cv = document.getElementById("cartoonPipVideo");
-  if (!cv) return null;
-  const url = bustUrl(encodeURI(CARTOON_VIDEO_PATH));
-  if (cv.getAttribute("data-src") !== url) {
-    cv.src = url;
-    cv.setAttribute("data-src", url);
-    cv.ontimeupdate = () => {
-      if (cartoonStopAt !== null && cv.currentTime >= cartoonStopAt) {
-        cv.pause();
-      }
-    };
-  }
-  return cv;
-}
-function syncCartoonToStep(step, forceSeek) {
-  const cv = document.getElementById("cartoonPipVideo");
-  if (!cv) return;
-  if (pipMode === "pptx_only" || !step) {
-    cv.pause();
-    cartoonStopAt = null;
-    return;
-  }
-  ensureCartoonLoaded();
-  const ts = CARTOON_TIMESTAMPS[step.id];
-  if (!ts) { cv.pause(); return; }
-  const targetStart = ts.start;
-  cartoonStopAt = ts.start + Math.max(0.18, ts.dur - 0.08);
-  cv.muted = true;
-  cv.playbackRate = (step.kind === "bgm" || step.kind === "alert") ? 1.0 : (state.rate || 1.0);
-  const doPlayOrPause = () => {
-    if (forceSeek || Math.abs(cv.currentTime - targetStart) > 0.35) {
-      try { cv.currentTime = targetStart; } catch (e) {}
-    }
-    // For pure visual slide pauses (except S01 opening), show the scene frame and pause cleanly in sync!
-    if (step.kind === "slide" && step.id !== "S01") {
-      cv.pause();
-    } else {
-      const p = cv.play();
-      if (p && p.catch) p.catch(() => {});
-    }
-  };
-  if (cv.readyState >= 1) {
-    doPlayOrPause();
-  } else {
-    cv.onloadedmetadata = () => { cv.onloadedmetadata = null; doPlayOrPause(); };
-  }
-}
-function setPipMode(modeId) {
-  const found = PIP_MODES.find(m => m.id === modeId) || PIP_MODES[2];
-  pipMode = found.id;
-  PIP_MODES.forEach(m => document.body.classList.remove(m.cls));
-  document.body.classList.add(found.cls);
-  const sel = document.getElementById("selPipMode");
-  if (sel) sel.value = pipMode;
-  const b1 = document.getElementById("btnHudPip");
-  if (b1) b1.textContent = found.label;
-  const b2 = document.getElementById("btnTpPip");
-  if (b2) b2.textContent = found.label;
-  if (document.getElementById("stageView").style.display === "block" && activeSteps && activeSteps[curIdx]) {
-    syncCartoonToStep(activeSteps[curIdx], false);
-  }
-}
-function cyclePipMode() {
-  const idx = PIP_MODES.findIndex(m => m.id === pipMode);
-  const next = PIP_MODES[(idx + 1) % PIP_MODES.length];
-  setPipMode(next.id);
-}
-function swapPipLayers() {
-  if (pipMode === "pptx_pip_video") setPipMode("video_pip_pptx");
-  else if (pipMode === "video_pip_pptx") setPipMode("pptx_pip_video");
-}
-function applyConsoleHiddenUI(step) {
-  document.body.classList.toggle("console-hidden", !!consoleHidden);
-  const chk = document.getElementById("chkHideConsole");
-  if (chk) chk.checked = !!consoleHidden;
-  const tp = document.getElementById("teleprompter");
-  const sv = document.getElementById("stageVideo");
-  if (!tp) return;
-  if (!consoleHidden) {
-    tp.classList.remove("clean-hide-tp");
-    if (sv && sv.style.display === "block") sv.controls = (state.mode === "rehearsal");
-    return;
-  }
-  const s = step || (activeSteps && activeSteps[curIdx]);
-  const isSpoken = s && (s.kind === "line" || s.kind === "vo" || s.kind === "chat_msg");
-  const isAllAutoPlay = (state.mode === "live") || (STAGE_ROLES.every(r => !!state.aiEnabled[r.id]) && state.autoNext);
-  const hideTp = !s || !isSpoken || isAllAutoPlay || state.maskMode === "hide_all";
-  tp.classList.toggle("clean-hide-tp", hideTp);
-  if (sv && sv.style.display === "block") sv.controls = false;
-}
-function setConsoleHidden(v) { consoleHidden = !!v; applyConsoleHiddenUI(); }
-function toggleConsoleHidden() { setConsoleHidden(!consoleHidden); }
+
+const CARTOON_CFG = (MANIFEST.cartoon_preview && MANIFEST.cartoon_preview.video) ? MANIFEST.cartoon_preview : null;
+const HAS_CARTOON = !!CARTOON_CFG;
+const DISPLAY_MODES = ["pptx_only", "video_only", "pptx_pip_video", "video_pip_pptx"];
+const DISPLAY_LABELS = {
+  pptx_only: "📄 僅投影片",
+  video_only: "🎥 僅動畫",
+  pptx_pip_video: "🖼️ 投影片+畫中畫",
+  video_pip_pptx: "🎬 動畫+畫中畫",
+};
+
 const STAGE_ROLES = MANIFEST.roles.filter(r => r.category === "stage");
 const VO_ROLES = MANIFEST.roles.filter(r => r.category === "vo");
 const ROLE_MAP = {};
@@ -1167,7 +743,10 @@ let state = {
   actorAvatars: {},
   maskMode: "show",
   autoNext: true,
+  autoSlide: false,
   rate: 1.0,
+  consoleHidden: false,
+  displayMode: "pptx_only",
 };
 
 // Runtime human audio sets: setId -> { label: string, files: { stepId: { url, filename, blob } } }
@@ -1224,7 +803,10 @@ function loadSettings() {
       state.actorAvatars = saved.actorAvatars || {};
       if (saved.maskMode) state.maskMode = saved.maskMode;
       if (typeof saved.autoNext === "boolean") state.autoNext = saved.autoNext;
+      if (typeof saved.autoSlide === "boolean") state.autoSlide = saved.autoSlide;
       if (saved.rate) state.rate = saved.rate;
+      if (typeof saved.consoleHidden === "boolean") state.consoleHidden = saved.consoleHidden;
+      if (saved.displayMode && DISPLAY_MODES.includes(saved.displayMode)) state.displayMode = saved.displayMode;
     }
   } catch (e) {}
 }
@@ -1233,8 +815,171 @@ function saveSettings() {
   const sm = document.getElementById("selMaskMode");
   if (sm) state.maskMode = sm.value || "show";
   state.autoNext = document.getElementById("chkAutoNext").checked;
+  const cas = document.getElementById("chkAutoSlide");
+  if (cas) state.autoSlide = cas.checked;
   state.rate = parseFloat(document.getElementById("selRate").value) || 1.0;
+  const ch = document.getElementById("chkHideConsole");
+  if (ch) state.consoleHidden = ch.checked;
+  const dm = document.getElementById("selDisplayMode");
+  if (dm && HAS_CARTOON) state.displayMode = dm.value || "pptx_only";
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+function updateAutoSlideUI() {
+  const cas = document.getElementById("chkAutoSlide");
+  if (cas) cas.checked = !!state.autoSlide;
+  const btn = document.getElementById("btnAutoSlide");
+  if (btn) {
+    btn.textContent = state.autoSlide ? "⏭ 幕間自動：開" : "⏭ 幕間自動：關";
+    btn.style.borderColor = state.autoSlide ? "rgba(240, 199, 110, 0.9)" : "";
+    btn.style.background = state.autoSlide ? "rgba(180, 83, 9, 0.55)" : "";
+  }
+}
+
+function scheduleAutoSlideIfEligible(step, sceneObj) {
+  if (!state.autoSlide) return false;
+  if (!step || step.kind !== "slide") return false;
+  if (curIdx >= activeSteps.length - 1) return false;
+  const ts = (HAS_CARTOON && state.displayMode !== "pptx_only" && CARTOON_CFG.timestamps) ? CARTOON_CFG.timestamps[step.id] : null;
+  let dwellMs = 2000;
+  if (ts && ts.dur) {
+    dwellMs = Math.max(1200, Math.round(ts.dur * 1000));
+  } else if (sceneObj && (sceneObj.layout === "cover" || sceneObj.layout === "cast" || sceneObj.layout === "card" || sceneObj.layout === "finale")) {
+    dwellMs = 3000;
+  }
+  const aiFlag = document.getElementById("tpAiFlag");
+  if (aiFlag) {
+    aiFlag.textContent = `⏭ 幕間自動過渡（${(dwellMs / 1000).toFixed(1).replace(/\.0$/, "")}秒後下一幕）`;
+    aiFlag.style.display = "inline-block";
+  }
+  autoAdvanceTimer = setTimeout(() => nextStep(), dwellMs);
+  return true;
+}
+
+function setAutoSlide(v) {
+  state.autoSlide = !!v;
+  updateAutoSlideUI();
+  saveSettings();
+  if (document.getElementById("stageView").style.display === "block" && activeSteps[curIdx]) {
+    const step = activeSteps[curIdx];
+    const sceneObj = MANIFEST.scenes[step.scene] || {};
+    if (step.kind === "slide") {
+      clearTimeout(autoAdvanceTimer);
+      if (state.autoSlide) {
+        syncCartoonVideo(step, true);
+        scheduleAutoSlideIfEligible(step, sceneObj);
+      } else {
+        pauseCartoonVideo();
+        renderTeleprompter(step);
+      }
+    }
+  }
+}
+
+function toggleAutoSlide() { setAutoSlide(!state.autoSlide); }
+
+function applyConsoleVisibility() {
+  document.body.classList.toggle("console-hidden", !!state.consoleHidden);
+  const ch = document.getElementById("chkHideConsole");
+  if (ch) ch.checked = !!state.consoleHidden;
+}
+function setConsoleHidden(v) {
+  state.consoleHidden = !!v;
+  applyConsoleVisibility();
+  saveSettings();
+}
+function toggleConsoleHidden() { setConsoleHidden(!state.consoleHidden); }
+
+let cartoonBound = false;
+function initCartoonVideoIfNeeded() {
+  if (!HAS_CARTOON || cartoonBound) return;
+  const cv = document.getElementById("cartoonVideo");
+  if (!cv) return;
+  cv.src = bustUrl(CARTOON_CFG.video);
+  cartoonBound = true;
+}
+function applyDisplayModeClass() {
+  const sv = document.getElementById("stageView");
+  if (!sv) return;
+  sv.classList.remove("mode-pptx-only", "mode-video-only", "mode-pptx-pip-video", "mode-video-pip-pptx");
+  const m = HAS_CARTOON ? (state.displayMode || "pptx_only") : "pptx_only";
+  sv.classList.add("mode-" + m.replace(/_/g, "-"));
+  const btn = document.getElementById("btnPipMode");
+  if (btn) {
+    btn.style.display = HAS_CARTOON ? "inline-block" : "none";
+    btn.textContent = DISPLAY_LABELS[m] || "📄 僅投影片";
+  }
+  const sel = document.getElementById("selDisplayMode");
+  if (sel) sel.value = m;
+}
+function setDisplayMode(m) {
+  if (!HAS_CARTOON || !DISPLAY_MODES.includes(m)) return;
+  state.displayMode = m;
+  applyDisplayModeClass();
+  saveSettings();
+  if (document.getElementById("stageView").style.display === "block" && activeSteps[curIdx]) {
+    syncCartoonVideo(activeSteps[curIdx], lastCartoonShouldPlay);
+  }
+}
+function cycleDisplayMode() {
+  if (!HAS_CARTOON) return;
+  const idx = DISPLAY_MODES.indexOf(state.displayMode || "pptx_only");
+  setDisplayMode(DISPLAY_MODES[(idx + 1) % DISPLAY_MODES.length]);
+}
+function swapPipMain() {
+  if (state.displayMode === "pptx_pip_video") setDisplayMode("video_pip_pptx");
+  else if (state.displayMode === "video_pip_pptx") setDisplayMode("pptx_pip_video");
+}
+
+let cartoonEndTimer = null;
+let lastCartoonShouldPlay = false;
+function pauseCartoonVideo() {
+  clearTimeout(cartoonEndTimer);
+  const cv = document.getElementById("cartoonVideo");
+  if (cv) { try { cv.pause(); } catch (e) {} }
+}
+function syncCartoonVideo(step, shouldPlay) {
+  lastCartoonShouldPlay = !!shouldPlay;
+  clearTimeout(cartoonEndTimer);
+  if (!HAS_CARTOON) return;
+  const cv = document.getElementById("cartoonVideo");
+  if (!cv) return;
+  if (state.displayMode === "pptx_only" || (step && step.video)) {
+    try { cv.pause(); } catch (e) {}
+    return;
+  }
+  initCartoonVideoIfNeeded();
+  const ts = CARTOON_CFG.timestamps && step ? CARTOON_CFG.timestamps[step.id] : null;
+  if (!ts) { try { cv.pause(); } catch (e) {} return; }
+  const seekToStart = () => {
+    try { cv.currentTime = ts.start; } catch (e) {}
+    cv.playbackRate = (step.kind === "bgm" || step.kind === "alert") ? 1.0 : (state.rate || 1.0);
+    if (shouldPlay) {
+      cv.play().catch(() => {});
+      const ms = Math.max(250, ((ts.end - ts.start) / cv.playbackRate) * 1000);
+      cartoonEndTimer = setTimeout(() => { try { cv.pause(); } catch (e) {} }, ms);
+    } else {
+      try { cv.pause(); } catch (e) {}
+    }
+  };
+  if (cv.readyState >= 1) seekToStart();
+  else { cv.addEventListener("loadedmetadata", seekToStart, { once: true }); cv.load(); }
+}
+
+function renderDownloadsPanel() {
+  const sec = document.getElementById("downloadSection");
+  const grid = document.getElementById("downloadGrid");
+  if (!sec || !grid) return;
+  const list = MANIFEST.downloads || [];
+  if (!list.length) { sec.style.display = "none"; return; }
+  sec.style.display = "block";
+  grid.innerHTML = list.map(d => {
+    const isExt = /^https?:/i.test(d.href || "");
+    const href = isExt ? d.href : bustUrl(encodeURI(d.href || ""));
+    const dlAttr = d.download ? ` download="${(d.href || "").split("/").pop()}"` : "";
+    const extraCls = isExt ? " dl-repo" : "";
+    return `<a class="dl-card${extraCls}" href="${href}" target="_blank" rel="noopener"${dlAttr}><span class="dl-ico">${d.icon || "📄"}</span><span class="dl-meta"><span class="dl-title">${d.title || ""}</span><span class="dl-sub">${d.sub || ""}</span></span></a>`;
+  }).join("");
 }
 
 function resetDefaults() {
@@ -1270,7 +1015,15 @@ function renderSetupUI() {
   document.getElementById("maskModeWrap").style.display = state.mode === "rehearsal" ? "flex" : "none";
   document.getElementById("selMaskMode").value = state.maskMode || "show";
   document.getElementById("chkAutoNext").checked = state.autoNext;
+  updateAutoSlideUI();
   document.getElementById("selRate").value = String(state.rate);
+  const ch = document.getElementById("chkHideConsole");
+  if (ch) ch.checked = !!state.consoleHidden;
+  const dmw = document.getElementById("displayModeWrap");
+  if (dmw) dmw.style.display = HAS_CARTOON ? "flex" : "none";
+  const dms = document.getElementById("selDisplayMode");
+  if (dms && HAS_CARTOON) dms.value = state.displayMode || "pptx_only";
+  renderDownloadsPanel();
 
   function buildVoiceDropdown(roleId) {
     const sets = getVoiceSetsForRole(roleId);
@@ -1349,8 +1102,8 @@ function selectMode(mode) {
   state.mode = mode;
   if (mode === "live") {
     STAGE_ROLES.forEach(r => state.aiEnabled[r.id] = false);
-    setPipMode("pptx_only");
     VO_ROLES.forEach(r => state.aiEnabled[r.id] = true);
+    state.autoSlide = false;
   } else {
     if (!STAGE_ROLES.some(r => state.aiEnabled[r.id])) {
       STAGE_ROLES.forEach((r, i) => state.aiEnabled[r.id] = (i !== 0));
@@ -1359,7 +1112,13 @@ function selectMode(mode) {
   }
   saveSettings(); renderSetupUI();
 }
-function setAllStageAI() { STAGE_ROLES.forEach(r => state.aiEnabled[r.id] = true); saveSettings(); renderSetupUI(); }
+function setAllStageAI() {
+  STAGE_ROLES.forEach(r => state.aiEnabled[r.id] = true);
+  VO_ROLES.forEach(r => state.aiEnabled[r.id] = true);
+  state.autoNext = true;
+  state.autoSlide = true;
+  saveSettings(); renderSetupUI();
+}
 function setAllStageHuman() { STAGE_ROLES.forEach(r => state.aiEnabled[r.id] = false); saveSettings(); renderSetupUI(); }
 function setAllVO(v) { VO_ROLES.forEach(r => state.aiEnabled[r.id] = v); saveSettings(); renderSetupUI(); }
 function updateActorName(id, val) { state.actorNames[id] = val; saveSettings(); }
@@ -1502,19 +1261,26 @@ let alertTimer = null;
 let animTimers = [];
 let autoAdvanceTimer = null;
 
+function stopStageVideo() {
+  const wrap = document.getElementById("stageVideoWrap");
+  const vid = document.getElementById("stageVideo");
+  const sv = document.getElementById("stageView");
+  if (vid) { try { vid.pause(); vid.currentTime = 0; vid.onended = null; } catch (e) {} }
+  if (wrap) wrap.style.display = "none";
+  if (sv) sv.classList.remove("has-mv-video");
+}
+
 function stopAllMedia() {
   mainAudio.pause(); mainAudio.currentTime = 0; mainAudio.onended = null;
-  const sv = document.getElementById("stageVideo");
-  if (sv) { sv.pause(); sv.currentTime = 0; sv.style.display = "none"; sv.onended = null; sv.onerror = null; }
-  const cvStop = document.getElementById("cartoonPipVideo");
-  if (cvStop) { cvStop.pause(); }
   sfxAudio.pause(); sfxAudio.currentTime = 0; sfxAudio.onended = null;
+  stopStageVideo();
+  pauseCartoonVideo();
   clearTimeout(autoAdvanceTimer);
   clearInterval(alertTimer);
   animTimers.forEach(t => clearTimeout(t));
   animTimers = [];
 }
-function stopBgm() { bgmAudio.pause(); bgmAudio.currentTime = 0; }
+function stopBgm() { bgmAudio.pause(); bgmAudio.currentTime = 0; bgmAudio.onended = null; }
 
 function getAudioSourceForStep(step) {
   const chosenSet = state.selectedVoiceSet[step.role] || "ai";
@@ -1579,10 +1345,12 @@ function startShow(wantFullscreen) {
     if (found >= 0) curIdx = found;
   }
   document.body.classList.add("in-stage");
-  window.scrollTo(0, 0);
-  setPipMode(pipMode);
   document.body.classList.toggle("rehearsal-mode", state.mode === "rehearsal");
   document.body.classList.toggle("live-mode", state.mode === "live");
+  applyConsoleVisibility();
+  applyDisplayModeClass();
+  updateAutoSlideUI();
+  if (HAS_CARTOON) initCartoonVideoIfNeeded();
   document.getElementById("setupView").style.display = "none";
   document.getElementById("stageView").style.display = "block";
   stopBgm();
@@ -1597,8 +1365,7 @@ function exitToSetup() {
   if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
   document.getElementById("stageView").style.display = "none";
   document.getElementById("setupView").style.display = "block";
-  const cvExit = document.getElementById("cartoonPipVideo"); if (cvExit) cvExit.pause();
-  document.body.classList.remove("in-stage", "rehearsal-mode", "live-mode");
+  document.body.classList.remove("in-stage", "rehearsal-mode", "live-mode", "console-hidden", "has-practice-line");
   renderSetupUI();
 }
 
@@ -1621,45 +1388,40 @@ function renderStep(idx) {
   renderSceneVisual(step, sceneObj);
   renderTeleprompter(step);
   showLiveCueToast(step);
-  applyConsoleHiddenUI(step);
-  syncCartoonToStep(step, true);
 
   if (step.kind === "typing_anim") {
+    syncCartoonVideo(step, true);
     runTypingAnimation(sceneObj);
     return;
   }
-  if (step.kind === "bgm" && step.video) {
-    stopBgm();
-    if (pipMode === "video_only") {
-      if (step.audio) { bgmAudio.src = bustUrl(step.audio); bgmAudio.volume = 0.85; bgmAudio.play().catch(() => {}); }
+  if (step.video) {
+    const wrap = document.getElementById("stageVideoWrap");
+    const vid = document.getElementById("stageVideo");
+    const sv = document.getElementById("stageView");
+    if (wrap && vid) {
+      sv.classList.add("has-mv-video");
+      wrap.style.display = "flex";
+      vid.src = bustUrl(step.video);
+      vid.volume = 0.85;
+      vid.controls = false;
+      vid.onended = () => onStepAudioEnded(step);
+      vid.play().catch(() => { vid.controls = true; });
       return;
     }
-    const sv = document.getElementById("stageVideo");
-    if (sv) {
-      sv.style.display = "block";
-      sv.controls = (state.mode === "rehearsal" && !consoleHidden);
-      sv.volume = 1.0;
-      const vidUrl = bustUrl(encodeURI(step.video));
-      if (sv.getAttribute("data-src") !== vidUrl) {
-        sv.src = vidUrl;
-        sv.setAttribute("data-src", vidUrl);
-      }
-      sv.currentTime = 0;
-      sv.onerror = () => {
-        sv.style.display = "none";
-        if (step.audio) { bgmAudio.src = bustUrl(step.audio); bgmAudio.volume = 0.85; bgmAudio.play().catch(() => {}); }
-      };
-      const p = sv.play();
-      if (p && p.catch) {
-        p.catch(() => { sv.controls = true; });
-      }
-    }
-    return;
   }
   if (step.kind === "bgm" && step.audio) {
     bgmAudio.src = bustUrl(step.audio); bgmAudio.volume = 0.55;
+    bgmAudio.onended = null;
     bgmAudio.play().catch(() => {});
-    if (state.mode === "rehearsal" && state.autoNext) {
+    syncCartoonVideo(step, true);
+    if (state.autoSlide && curIdx < activeSteps.length - 1) {
+      const ts = (HAS_CARTOON && state.displayMode !== "pptx_only" && CARTOON_CFG.timestamps) ? CARTOON_CFG.timestamps[step.id] : null;
+      if (ts && ts.dur) {
+        autoAdvanceTimer = setTimeout(() => nextStep(), Math.max(1500, Math.round(ts.dur * 1000)));
+      } else {
+        bgmAudio.onended = () => nextStep();
+      }
+    } else if (state.mode === "rehearsal" && state.autoNext && sceneObj.layout === "finale") {
       autoAdvanceTimer = setTimeout(() => nextStep(), 1500);
     }
     return;
@@ -1667,6 +1429,11 @@ function renderStep(idx) {
 
   const playVoice = shouldPlayVoiceForStep(step);
   const srcObj = getAudioSourceForStep(step);
+  const isSpoken = (step.kind === "line" || step.kind === "vo" || step.kind === "chat_msg");
+  const waitingForHuman = (state.mode === "rehearsal" && isSpoken && !playVoice);
+  const autoSlideActive = scheduleAutoSlideIfEligible(step, sceneObj);
+  const shouldPlayCartoon = !waitingForHuman && (playVoice || autoSlideActive || step.kind === "bgm" || step.kind === "alert");
+  syncCartoonVideo(step, shouldPlayCartoon);
 
   const playMain = () => {
     if (playVoice && srcObj) {
@@ -1697,11 +1464,8 @@ function onStepAudioEnded(step) {
     autoAdvanceTimer = setTimeout(() => nextStep(), 500);
     return;
   }
-  if (state.mode === "rehearsal" && state.autoNext) {
+  if ((state.mode === "rehearsal" && state.autoNext) || state.autoSlide) {
     autoAdvanceTimer = setTimeout(() => nextStep(), next.kind === "slide" ? 700 : 420);
-  } else {
-    const cvEnd = document.getElementById("cartoonPipVideo");
-    if (cvEnd) cvEnd.pause();
   }
 }
 
@@ -1728,7 +1492,7 @@ function setHeader(show, pill, title, time, pillCol) {
 }
 
 function applyBg(sceneObj, darkFull) {
-  const canvas = document.getElementById("pptxLayer");
+  const canvas = document.getElementById("stageCanvas");
   const scrim = document.getElementById("bgScrim");
   scrim.className = "bg-scrim" + (darkFull ? " dark-full" : "");
   if (sceneObj.bg) {
@@ -1820,8 +1584,8 @@ function renderSceneVisual(step, sc) {
 
     case "chat":
     case "typing_anim": {
-      document.getElementById("pptxLayer").style.backgroundImage = "";
-      document.getElementById("pptxLayer").style.backgroundColor = "#161a24";
+      document.getElementById("stageCanvas").style.backgroundImage = "";
+      document.getElementById("stageCanvas").style.backgroundColor = "#161a24";
       document.getElementById("bgScrim").className = "bg-scrim";
       setHeader(true, sc.act_pill || "", sc.title || "", sc.time_pill || "", sc.pill_color || "#2a7d56");
       const allMsgs = sc.messages || [];
@@ -1951,13 +1715,16 @@ function renderTeleprompter(step) {
   const masked = shouldMaskStep(step);
   const hideNow = masked && !peekRevealed;
 
+  document.body.classList.toggle("has-practice-line", state.mode === "rehearsal" && isHumanTurn);
   tp.classList.toggle("your-turn", isHumanTurn);
   const badge = document.getElementById("tpRoleBadge");
   badge.textContent = r.name;
   badge.style.background = r.color || "#92400e";
 
   document.getElementById("tpTurnFlag").style.display = isHumanTurn ? "inline-block" : "none";
-  document.getElementById("tpAiFlag").style.display = (!isHumanTurn && playVoice && srcObj && !srcObj.isHuman) ? "inline-block" : "none";
+  const aiFlagEl = document.getElementById("tpAiFlag");
+  aiFlagEl.textContent = "🤖 AI 對戲播放中…";
+  aiFlagEl.style.display = (!isHumanTurn && playVoice && srcObj && !srcObj.isHuman) ? "inline-block" : "none";
   const humanRecFlag = document.getElementById("tpHumanRecFlag");
   const showHumanRec = (!isHumanTurn && playVoice && srcObj && srcObj.isHuman);
   humanRecFlag.style.display = showHumanRec ? "inline-block" : "none";
@@ -2033,7 +1800,9 @@ document.addEventListener("keydown", (e) => {
   } else if (e.key === "c" || e.key === "C") {
     e.preventDefault(); toggleConsoleHidden();
   } else if (e.key === "p" || e.key === "P") {
-    e.preventDefault(); cyclePipMode();
+    e.preventDefault(); cycleDisplayMode();
+  } else if (e.key === "a" || e.key === "A") {
+    e.preventDefault(); toggleAutoSlide();
   } else if (e.key === "f" || e.key === "F") {
     e.preventDefault(); toggleFullscreen();
   } else if (e.key === "Escape") {
@@ -2042,14 +1811,14 @@ document.addEventListener("keydown", (e) => {
 });
 
 document.getElementById("stageCanvas").addEventListener("click", (e) => {
-  if (e.target.closest("#hudBar") || e.target.closest("#teleprompter") || e.target.closest("#btnRestoreConsole") || e.target.closest(".pip-swap-btn")) return;
+  if (e.target.closest("#hudBar") || e.target.closest("#teleprompter") || e.target.closest("#btnShowConsole") || e.target.closest("#pipSwapBtn")) return;
+  if (state.displayMode === "video_pip_pptx") { swapPipMain(); return; }
   nextStep();
 });
 
 loadSettings();
 populateStartActs();
 renderSetupUI();
-setPipMode(state.mode === "live" ? "pptx_only" : "pptx_pip_video");
 </script>
 </body>
 </html>
