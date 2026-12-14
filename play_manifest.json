@@ -305,25 +305,13 @@
       "takeaway": "「在神國裡吃飯的有福了！」（路 14:15）只要你願意回應，天國的宴席永遠為你留著位置！"
     },
     "act5_dance": {
-      "layout": "card",
+      "layout": "backdrop",
       "bg": "assets/bg_cover.jpg",
-      "badge": "壓 軸 敬 拜 歌 舞・約 書 亞 樂 團",
-      "cards": [
-        {
-          "style": "gold",
-          "body": "🎵《父的筵席 / Feast of the Father》\n「父已預備筵席，等著他兒女；父為我們預備筵席，等著他兒女回到懷裡」",
-          "ref": "約書亞樂團 ft. 陳州邦、璽恩 SiEnVanessa（Acoustic Live）"
-        },
-        {
-          "style": "default",
-          "body": "「我們是神的兒女，不活在恐懼裡；真理已戰勝謊言，我們已得著自由\n我的被造有祢的心意，祢對我的愛永無止盡」",
-          "ref": "詞曲：江庭宜、曹之懿、曾晨恩、蔣孟平"
-        }
-      ],
-      "takeaway": "全體 12–16 人感恩與全心敬拜舞蹈（動作由舞蹈同工設計），邀請全場會眾一同回應天父的邀請！",
+      "act_pill": "第 五 幕",
       "title": "全體感恩與敬拜歌舞《幸福 / Blessed》",
-      "time_pill": "盛曉玫・2分鐘精簡版",
-      "footer_bar": "全體 12–16+ 人展開兩排弧形隊列，同步全屏官方歌詞 MV《幸福》（1:57 無縫精簡版）帶領會眾齊唱！"
+      "time_pill": "盛曉玫・1:57 精簡版",
+      "pill_color": "#b45309",
+      "footer_bar": "總管帶動全場拍手，全體 12–16+ 人展開弧形隊列；下一步全屏無遮擋播放《幸福》官方歌詞 MV！"
     },
     "finale": {
       "layout": "finale",
