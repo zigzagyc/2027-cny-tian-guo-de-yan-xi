@@ -1413,6 +1413,84 @@
       "title": "全部資源 GitHub 倉庫",
       "sub": "含全部音頻、視頻與 Markdown",
       "href": "https://github.com/zigzagyc/2027-cny-tian-guo-de-yan-xi"
+    },
+    {
+      "icon": "📄",
+      "title": "國王_家主・手機大字專屬腳本 PDF",
+      "sub": "僅含本人台詞＋上句銜接提示（每幕 1–2 頁）",
+      "href": "actor_scripts/00_國王_家主_手機大字專屬腳本.pdf"
+    },
+    {
+      "icon": "📄",
+      "title": "總管僕人・手機大字專屬腳本 PDF",
+      "sub": "僅含本人台詞＋上句銜接提示（每幕 1–2 頁）",
+      "href": "actor_scripts/01_總管僕人_手機大字專屬腳本.pdf"
+    },
+    {
+      "icon": "📄",
+      "title": "小僕人・手機大字專屬腳本 PDF",
+      "sub": "僅含本人台詞＋上句銜接提示（每幕 1–2 頁）",
+      "href": "actor_scripts/02_小僕人_手機大字專屬腳本.pdf"
+    },
+    {
+      "icon": "📄",
+      "title": "賓客甲・手機大字專屬腳本 PDF",
+      "sub": "僅含本人台詞＋上句銜接提示（每幕 1–2 頁）",
+      "href": "actor_scripts/03_賓客甲_手機大字專屬腳本.pdf"
+    },
+    {
+      "icon": "📄",
+      "title": "賓客乙・手機大字專屬腳本 PDF",
+      "sub": "僅含本人台詞＋上句銜接提示（每幕 1–2 頁）",
+      "href": "actor_scripts/04_賓客乙_手機大字專屬腳本.pdf"
+    },
+    {
+      "icon": "📄",
+      "title": "賓客丙・手機大字專屬腳本 PDF",
+      "sub": "僅含本人台詞＋上句銜接提示（每幕 1–2 頁）",
+      "href": "actor_scripts/05_賓客丙_手機大字專屬腳本.pdf"
+    },
+    {
+      "icon": "📄",
+      "title": "新娘・手機大字專屬腳本 PDF",
+      "sub": "僅含本人台詞＋上句銜接提示（每幕 1–2 頁）",
+      "href": "actor_scripts/06_新娘_手機大字專屬腳本.pdf"
+    },
+    {
+      "icon": "📄",
+      "title": "百姓甲・手機大字專屬腳本 PDF",
+      "sub": "僅含本人台詞＋上句銜接提示（每幕 1–2 頁）",
+      "href": "actor_scripts/07_百姓甲_手機大字專屬腳本.pdf"
+    },
+    {
+      "icon": "📄",
+      "title": "百姓乙・手機大字專屬腳本 PDF",
+      "sub": "僅含本人台詞＋上句銜接提示（每幕 1–2 頁）",
+      "href": "actor_scripts/08_百姓乙_手機大字專屬腳本.pdf"
+    },
+    {
+      "icon": "📄",
+      "title": "百姓丙・手機大字專屬腳本 PDF",
+      "sub": "僅含本人台詞＋上句銜接提示（每幕 1–2 頁）",
+      "href": "actor_scripts/09_百姓丙_手機大字專屬腳本.pdf"
+    },
+    {
+      "icon": "📄",
+      "title": "大路客人・手機大字專屬腳本 PDF",
+      "sub": "僅含本人台詞＋上句銜接提示（每幕 1–2 頁）",
+      "href": "actor_scripts/10_大路客人_手機大字專屬腳本.pdf"
+    },
+    {
+      "icon": "📄",
+      "title": "王宮御廚姊妹・手機大字專屬腳本 PDF",
+      "sub": "僅含本人台詞＋上句銜接提示（每幕 1–2 頁）",
+      "href": "actor_scripts/11_王宮御廚姊妹_手機大字專屬腳本.pdf"
+    },
+    {
+      "icon": "📄",
+      "title": "旁白・手機大字專屬腳本 PDF",
+      "sub": "僅含本人台詞＋上句銜接提示（每幕 1–2 頁）",
+      "href": "actor_scripts/12_旁白_手機大字專屬腳本.pdf"
     }
   ]
 }
